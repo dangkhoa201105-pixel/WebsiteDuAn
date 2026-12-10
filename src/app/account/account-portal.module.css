@@ -1,0 +1,525 @@
+.portal {
+	--navy-950: #10152e;
+	--navy-900: #161c3b;
+	--navy-800: #20274a;
+	--ink: #1b2342;
+	--muted: #78819b;
+	--purple: #6756dd;
+	min-height: 100vh;
+	color: #eef0ff;
+	background: #10152e;
+}
+
+.luckySpinPortal {
+	background: #f7eedc;
+}
+
+.luckySpinPortal .sidebar,
+.luckySpinPortal .topbar {
+	display: none;
+}
+
+.luckySpinPortal .stage {
+	margin-left: 0;
+}
+
+.luckySpinPortal .content {
+	width: 100%;
+	min-height: 100vh;
+	padding: 0;
+	color: #3d3219;
+}
+
+.luckySpinPortal .content > main {
+	min-height: 100vh !important;
+	color: #3d3219 !important;
+}
+
+.sidebar {
+	position: fixed;
+	z-index: 20;
+	inset: 0 auto 0 0;
+	display: flex;
+	width: 226px;
+	flex-direction: column;
+	padding: 15px 12px 18px;
+	border-right: 1px solid rgba(164, 174, 218, .12);
+	color: #d3d8f4;
+	background: linear-gradient(180deg, #121832, #11162d 70%, #10152a);
+}
+
+.brand,
+.mobileBrand {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	color: #fff;
+	font-size: 15px;
+	font-weight: 720;
+	letter-spacing: -.025em;
+}
+
+.brand {
+	min-height: 39px;
+	padding: 0 7px;
+	margin-bottom: 20px;
+}
+
+.brandIcon {
+	display: grid;
+	width: 25px;
+	height: 25px;
+	place-items: center;
+	border-radius: 7px;
+	color: #fff;
+	background: linear-gradient(145deg, #7d68f1, #5744c5);
+	font-size: 14px;
+}
+
+.sideNavigation {
+	min-height: 0;
+	flex: 1;
+	overflow-y: auto;
+	scrollbar-width: thin;
+	scrollbar-color: #3a4164 transparent;
+}
+
+.primaryLinks,
+.accountLinks {
+	display: grid;
+	gap: 4px;
+}
+
+.primaryLinks {
+	margin-bottom: 18px;
+}
+
+.groupLabel {
+	padding: 0 11px;
+	margin: 0 0 7px;
+	color: #858eaf;
+	font-size: 9px;
+	font-weight: 700;
+	letter-spacing: .13em;
+}
+
+.navLink,
+.logoutButton {
+	display: flex;
+	min-height: 34px;
+	align-items: center;
+	gap: 10px;
+	padding: 0 10px;
+	border: 0;
+	border-radius: 8px;
+	color: #b6bfdc;
+	background: transparent;
+	font: inherit;
+	font-size: 11px;
+	font-weight: 500;
+	text-decoration: none;
+	transition: color .16s ease, background .16s ease;
+}
+
+.navLink :global(.anticon),
+.logoutButton :global(.anticon) {
+	width: 14px;
+	color: #98a1c4;
+	font-size: 13px;
+}
+
+.navLink:hover,
+.logoutButton:hover:not(:disabled) {
+	color: #fff;
+	background: rgba(129, 111, 240, .13);
+}
+
+.navLink:hover :global(.anticon),
+.activeLink :global(.anticon),
+.logoutButton:hover:not(:disabled) :global(.anticon) {
+	color: #c1b6ff;
+}
+
+.activeLink {
+	color: #fff;
+	background: linear-gradient(100deg, #6253d1, #483ca5);
+	box-shadow: 0 6px 16px rgba(37, 31, 100, .25);
+}
+
+.activeLink:hover {
+	color: #fff;
+	background: linear-gradient(100deg, #6e60dc, #5144b2);
+}
+
+.logoutButton {
+	width: 100%;
+	min-height: 38px;
+	margin-top: 14px;
+	border-top: 1px solid rgba(164, 174, 218, .12);
+	border-radius: 0;
+	cursor: pointer;
+}
+
+.logoutButton:disabled {
+	opacity: .6;
+	cursor: wait;
+}
+
+.stage {
+	min-width: 0;
+	min-height: 100vh;
+	margin-left: 226px;
+}
+
+.topbar {
+	position: sticky;
+	z-index: 10;
+	top: 0;
+	display: flex;
+	height: 60px;
+	align-items: center;
+	gap: 22px;
+	padding: 0 26px;
+	border-bottom: 1px solid #252c4d;
+	background: rgba(18, 24, 50, .94);
+	backdrop-filter: blur(14px);
+}
+
+.mobileBrand {
+	display: none;
+	color: #f4f5ff;
+}
+
+.searchForm {
+	display: flex;
+	width: min(390px, 42vw);
+	height: 34px;
+	align-items: center;
+	gap: 9px;
+	padding: 0 11px;
+	border: 1px solid #30395f;
+	border-radius: 9px;
+	color: #aab4d7;
+	background: #202849;
+}
+
+.searchForm:focus-within {
+	border-color: #9c91ed;
+	box-shadow: 0 0 0 3px rgba(103, 86, 221, .1);
+}
+
+.searchForm > :global(.anticon) {
+	font-size: 13px;
+}
+
+.searchForm input {
+	width: 100%;
+	min-width: 0;
+	border: 0;
+	outline: 0;
+	color: #edf0ff;
+	background: transparent;
+	font: inherit;
+	font-size: 11px;
+}
+
+.searchForm input::placeholder {
+	color: #9da8ce;
+}
+
+.searchForm button {
+	padding: 4px 7px;
+	border: 0;
+	border-radius: 6px;
+	color: #5b4bc7;
+	background: #e8e4ff;
+	font: inherit;
+	font-size: 10px;
+	font-weight: 650;
+	cursor: pointer;
+}
+
+.topbarActions {
+	display: flex;
+	align-items: center;
+	gap: 17px;
+	margin-left: auto;
+}
+
+.notificationLink {
+	position: relative;
+	display: grid;
+	width: 30px;
+	height: 30px;
+	place-items: center;
+	border-radius: 8px;
+	color: #65708f;
+	font-size: 15px;
+}
+
+.notificationLink:hover {
+	color: #6554d2;
+	background: #eeecfb;
+}
+
+.notificationDot {
+	position: absolute;
+	top: 5px;
+	right: 5px;
+	width: 6px;
+	height: 6px;
+	border: 1px solid #f8f9ff;
+	border-radius: 50%;
+	background: #f17b83;
+}
+
+.accountChip {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: #e0e4f7;
+	font-size: 10px;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.avatar {
+	display: grid;
+	width: 27px;
+	height: 27px;
+	overflow: hidden;
+	place-items: center;
+	border: 1px solid #e3e1f6;
+	border-radius: 50%;
+	color: #594bc5;
+	background: #e8e5ff;
+	font-size: 11px;
+}
+
+.avatar img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.accountChevron {
+	color: #818ba6;
+	font-size: 13px;
+}
+
+.content {
+	width: min(1440px, 100%);
+	min-height: calc(100vh - 60px);
+	padding: 23px 26px 40px;
+	margin: 0 auto;
+	color: #eef0ff;
+}
+
+.content > main {
+	width: 100% !important;
+	max-width: none !important;
+	min-height: calc(100vh - 123px) !important;
+	padding: 0 !important;
+	margin: 0 !important;
+	overflow: visible !important;
+	color: var(--ink) !important;
+	background: transparent !important;
+}
+
+.content :global(.ant-card) {
+	border: 1px solid #e4e8f3;
+	border-radius: 12px;
+	background: #fff;
+	box-shadow: 0 5px 16px rgba(30, 43, 82, .045);
+}
+
+.content :global(.ant-card-head) {
+	min-height: 45px;
+	border-bottom-color: #edf0f7;
+}
+
+.content :global(.ant-card-head-title) {
+	color: #26304d;
+	font-size: 13px;
+	font-weight: 700;
+}
+
+.content :global(.ant-card-body) {
+	color: #343c59;
+}
+
+.content :global(.ant-tabs-nav::before) {
+	border-bottom-color: #e4e8f1;
+}
+
+.content :global(.ant-tabs-tab) {
+	padding: 8px 11px;
+	color: #69738e;
+	font-size: 11px;
+}
+
+.content :global(.ant-tabs-tab-active .ant-tabs-tab-btn) {
+	color: #5f50ce;
+	font-weight: 650;
+}
+
+.content :global(.ant-table) {
+	color: #36405e;
+	font-size: 11px;
+}
+
+.content :global(.ant-table-thead > tr > th) {
+	color: #5d6783;
+	background: #f5f6fb;
+	font-size: 10px;
+	font-weight: 700;
+}
+
+.content :global(.ant-table-tbody > tr > td) {
+	border-bottom-color: #edf0f6;
+}
+
+.content :global(.ant-tag) {
+	border: 0;
+	border-radius: 12px;
+	font-size: 10px;
+}
+
+.content :global(.ant-btn) {
+	font-size: 11px;
+}
+
+.content > main > a:first-child {
+	display: inline-flex;
+	margin-bottom: 12px;
+	color: #6b5ad5;
+	font-size: 11px;
+}
+
+@media (max-width: 900px) {
+	.sidebar {
+		width: 190px;
+	}
+
+	.stage {
+		margin-left: 190px;
+	}
+
+	.topbar {
+		padding: 0 18px;
+	}
+
+	.content {
+		padding: 20px 18px 34px;
+	}
+}
+
+@media (max-width: 680px) {
+	.sidebar {
+		position: sticky;
+		top: 0;
+		width: 100%;
+		height: auto;
+		padding: 0;
+		border-right: 0;
+		border-bottom: 1px solid rgba(164, 174, 218, .12);
+	}
+
+	.sidebar > .brand,
+	.sidebar > .logoutButton {
+		display: none;
+	}
+
+	.sideNavigation {
+		display: flex;
+		gap: 8px;
+		overflow-x: auto;
+		padding: 8px 10px;
+	}
+
+	.primaryLinks,
+	.accountLinks {
+		display: flex;
+		width: max-content;
+		gap: 5px;
+		margin: 0;
+	}
+
+	.primaryLinks {
+		padding-right: 7px;
+		border-right: 1px solid rgba(164, 174, 218, .16);
+	}
+
+	.groupLabel {
+		display: none;
+	}
+
+	.navLink {
+		min-height: 32px;
+		flex: 0 0 auto;
+		padding: 0 9px;
+		font-size: 10px;
+		white-space: nowrap;
+	}
+
+	.navLink :global(.anticon) {
+		width: auto;
+	}
+
+	.stage {
+		margin-left: 0;
+	}
+
+	.topbar {
+		position: relative;
+		height: 56px;
+		gap: 12px;
+		padding: 0 12px;
+	}
+
+	.mobileBrand {
+		display: flex;
+		gap: 6px;
+		font-size: 12px;
+	}
+
+	.mobileBrand .brandIcon {
+		width: 22px;
+		height: 22px;
+		font-size: 12px;
+	}
+
+	.searchForm {
+		width: auto;
+		min-width: 0;
+		flex: 1;
+		height: 32px;
+		gap: 6px;
+		padding: 0 8px;
+	}
+
+	.searchForm button {
+		display: none;
+	}
+
+	.topbarActions {
+		gap: 5px;
+	}
+
+	.accountName,
+	.accountChevron {
+		display: none;
+	}
+
+	.accountChip {
+		gap: 0;
+	}
+
+	.content {
+		padding: 16px 12px 30px;
+	}
+
+	.content > main h1 {
+		font-size: 20px;
+	}
+}

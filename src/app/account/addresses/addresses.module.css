@@ -1,0 +1,809 @@
+.page {
+	position: relative;
+	min-height: 100%;
+	overflow: visible;
+	padding: 0;
+	color: #eef0ff;
+	background: transparent;
+}
+
+.ambient {
+	position: absolute;
+	top: -260px;
+	left: 50%;
+	width: min(1100px, 100vw);
+	height: 560px;
+	transform: translateX(-50%);
+	border-radius: 50%;
+	background: radial-gradient(ellipse, rgba(102, 76, 195, .16), transparent 68%);
+	pointer-events: none;
+}
+
+.container {
+	position: relative;
+	z-index: 1;
+	width: 100%;
+	margin: 0 auto;
+}
+
+.backLink {
+	display: inline-flex;
+	align-items: center;
+	gap: 9px;
+	margin-bottom: 30px;
+	color: #c1b6ff;
+	font-size: 14px;
+	text-decoration: none;
+	transition: color .18s ease;
+}
+
+.backLink:hover {
+	color: #e0d9ff;
+}
+
+.header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 24px;
+	margin-bottom: 34px;
+}
+
+.heading {
+	display: flex;
+	align-items: center;
+	gap: 18px;
+}
+
+.headingIcon,
+.modalTitleIcon {
+	display: grid;
+	flex: 0 0 auto;
+	place-items: center;
+	width: 54px;
+	height: 54px;
+	border: 1px solid rgba(173, 146, 255, .24);
+	border-radius: 16px;
+	color: #c6adff;
+	background: rgba(130, 97, 226, .13);
+	font-size: 23px;
+}
+
+.eyebrow {
+	margin: 0 0 5px;
+	color: #7263d8;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: .16em;
+}
+
+.heading h1 {
+	margin: 0;
+	color: #f5f6ff;
+	font-size: clamp(26px, 4vw, 34px);
+	font-weight: 700;
+	letter-spacing: -.035em;
+	line-height: 1.15;
+}
+
+.subtitle {
+	margin: 9px 0 0;
+	color: #aab4d6;
+	font-size: 14px;
+	line-height: 1.6;
+}
+
+.primaryButton,
+.secondaryButton {
+	display: inline-flex;
+	min-height: 44px;
+	align-items: center;
+	justify-content: center;
+	gap: 9px;
+	padding: 0 18px;
+	border: 1px solid transparent;
+	border-radius: 11px;
+	font: inherit;
+	font-size: 13px;
+	font-weight: 650;
+	cursor: pointer;
+	transition: background .18s ease, border-color .18s ease, transform .18s ease, opacity .18s ease;
+}
+
+.primaryButton {
+	color: #fff;
+	background: linear-gradient(135deg, #8261df, #6848c7);
+	box-shadow: 0 8px 22px rgba(89, 61, 173, .23);
+}
+
+.primaryButton:hover:not(:disabled) {
+	transform: translateY(-1px);
+	background: linear-gradient(135deg, #9274e9, #7454d2);
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled {
+	opacity: .6;
+	cursor: not-allowed;
+}
+
+.addressSection {
+	padding: 24px;
+	border: 1px solid #e3e7f2;
+	border-radius: 18px;
+	background: #fff;
+	box-shadow: 0 8px 26px rgba(30, 43, 82, .05);
+}
+
+.sectionHeader {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding-bottom: 18px;
+	border-bottom: 1px solid #edf0f7;
+	color: #7867df;
+	font-size: 19px;
+}
+
+.sectionHeader h2 {
+	margin: 0;
+	color: #273150;
+	font-size: 17px;
+	font-weight: 650;
+}
+
+.sectionHeader p {
+	margin: 5px 0 0;
+	color: #8992aa;
+	font-size: 12px;
+}
+
+.loadingState {
+	display: flex;
+	min-height: 180px;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	color: #68728c;
+	font-size: 14px;
+}
+
+.addressList {
+	display: grid;
+	gap: 14px;
+	padding-top: 18px;
+}
+
+.addressCard {
+	padding: 20px 21px;
+	border: 1px solid #e5e8f2;
+	border-radius: 14px;
+	background: #fff;
+	transition: border-color .18s ease, transform .18s ease;
+}
+
+.addressCard:hover {
+	transform: translateY(-1px);
+	border-color: #c9c3f1;
+}
+
+.defaultCard {
+	border-color: rgba(111, 92, 218, .4);
+	box-shadow: inset 3px 0 #7765df;
+}
+
+.cardTop {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.cardLabel {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.cardHomeIcon {
+	display: grid;
+	width: 38px;
+	height: 38px;
+	place-items: center;
+	border-radius: 11px;
+	color: #bc9cff;
+	background: rgba(130, 97, 226, .14);
+	font-size: 16px;
+}
+
+.cardLabel h3 {
+	margin: 0 0 7px;
+	color: #273150;
+	font-size: 14px;
+	font-weight: 650;
+}
+
+.badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 4px 8px;
+	border-radius: 20px;
+	font-size: 10px;
+	font-weight: 650;
+}
+
+.defaultBadge {
+	color: #5d4ec8;
+	background: #eeeaff;
+}
+
+.secondaryBadge {
+	color: #69738a;
+	background: #eff1f7;
+}
+
+.cardActions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.textAction,
+.iconAction {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	border: 0;
+	color: #6254c9;
+	background: transparent;
+	font: inherit;
+	font-size: 12px;
+	cursor: pointer;
+	transition: color .18s ease, background .18s ease;
+}
+
+.textAction:hover:not(:disabled) {
+	color: #4e42b5;
+}
+
+.textAction:disabled {
+	opacity: .65;
+	cursor: wait;
+}
+
+.iconAction {
+	width: 34px;
+	height: 34px;
+	border: 1px solid #e0e4ef;
+	border-radius: 9px;
+	color: #68728c;
+}
+
+.iconAction:hover {
+	color: #5549c2;
+	background: #f1efff;
+}
+
+.deleteAction:hover {
+	border-color: #f1c8cf;
+	color: #c4485c;
+	background: #fff4f5;
+}
+
+.cardInfo {
+	display: grid;
+	gap: 8px;
+	margin: 17px 0 0 50px;
+	color: #626d88;
+	font-size: 13px;
+	line-height: 1.55;
+}
+
+.cardInfo p {
+	display: flex;
+	align-items: flex-start;
+	gap: 9px;
+	margin: 0;
+}
+
+.cardInfo p > :global(.anticon) {
+	margin-top: 3px;
+	color: #7363d5;
+}
+
+.cardInfo strong {
+	color: #333e5d;
+	font-weight: 600;
+}
+
+.addressText {
+	max-width: 760px;
+}
+
+.deliveryNote {
+	color: #8a93a9;
+	font-size: 12px;
+}
+
+.emptyState {
+	display: flex;
+	min-height: 320px;
+	align-items: center;
+	flex-direction: column;
+	justify-content: center;
+	padding: 34px 20px;
+	text-align: center;
+}
+
+.emptyIcon {
+	display: grid;
+	width: 72px;
+	height: 72px;
+	place-items: center;
+	border: 1px solid rgba(159, 130, 232, .24);
+	border-radius: 22px;
+	color: #b79cf3;
+	background: rgba(124, 92, 207, .12);
+	font-size: 28px;
+}
+
+.emptyState h3 {
+	margin: 18px 0 7px;
+	color: #273150;
+	font-size: 17px;
+}
+
+.emptyState p {
+	max-width: 380px;
+	margin: 0 0 20px;
+	color: #7d879e;
+	font-size: 13px;
+	line-height: 1.65;
+}
+
+.addressNotice {
+	margin: 15px 3px 0;
+	color: #aab4d6;
+	font-size: 11px;
+	line-height: 1.6;
+}
+
+.modalBackdrop,
+.confirmBackdrop {
+	position: fixed;
+	z-index: 1000;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 24px;
+	background: rgba(20, 25, 52, .56);
+	backdrop-filter: blur(7px);
+}
+
+.modal {
+	width: min(610px, 100%);
+	max-height: min(92vh, 850px);
+	overflow: auto;
+	border: 1px solid #e8e5f0;
+	border-radius: 18px;
+	color: #252239;
+	background: #fbfaff;
+	box-shadow: 0 28px 90px rgba(0, 0, 0, .42);
+}
+
+.modalHeader {
+	position: sticky;
+	z-index: 2;
+	top: 0;
+	display: flex;
+	align-items: center;
+	gap: 13px;
+	padding: 21px 24px 18px;
+	border-bottom: 1px solid #ece9f3;
+	background: #fbfaff;
+}
+
+.modalTitleIcon {
+	width: 42px;
+	height: 42px;
+	border: 0;
+	border-radius: 13px;
+	color: #7152c6;
+	background: #eee8ff;
+	font-size: 19px;
+}
+
+.modalHeader h2 {
+	margin: 0;
+	color: #26213a;
+	font-size: 17px;
+	font-weight: 700;
+}
+
+.modalHeader p {
+	margin: 4px 0 0;
+	color: #777387;
+	font-size: 12px;
+}
+
+.modalIllustration {
+	width: 130px;
+	height: 76px;
+	margin-left: auto;
+}
+
+.modalIllustration svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.closeButton {
+	display: grid;
+	width: 34px;
+	height: 34px;
+	margin-left: auto;
+	place-items: center;
+	border: 0;
+	border-radius: 9px;
+	color: #777387;
+	background: transparent;
+	cursor: pointer;
+}
+
+.closeButton:hover:not(:disabled) {
+	color: #3b3155;
+	background: #f0edf7;
+}
+
+.addressForm {
+	padding: 20px 24px 22px;
+}
+
+.formGrid {
+	display: grid;
+	gap: 15px;
+}
+
+.formRow {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 14px;
+}
+
+.field {
+	display: flex;
+	min-width: 0;
+	flex-direction: column;
+	gap: 7px;
+	color: #343047;
+	font-size: 12px;
+	font-weight: 650;
+}
+
+.field > span b {
+	color: #c44761;
+}
+
+.field small {
+	color: #9692a5;
+	font-size: 11px;
+	font-weight: 400;
+}
+
+.field input,
+.field select,
+.field textarea {
+	width: 100%;
+	min-height: 42px;
+	padding: 10px 12px;
+	border: 1px solid #dedbe8;
+	border-radius: 9px;
+	outline: 0;
+	color: #29263a;
+	background: #fff;
+	font: inherit;
+	font-size: 12px;
+	font-weight: 400;
+	transition: border-color .16s ease, box-shadow .16s ease;
+}
+
+.field textarea {
+	min-height: 70px;
+	resize: vertical;
+	line-height: 1.5;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+	color: #aaa7b5;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+	border-color: #8a6bda;
+	box-shadow: 0 0 0 3px rgba(125, 92, 206, .13);
+}
+
+.field select:disabled {
+	color: #a4a1ad;
+	background: #f2f1f5;
+	cursor: not-allowed;
+}
+
+.fieldInvalid input,
+.fieldInvalid select,
+.fieldInvalid textarea {
+	border-color: #d36577;
+}
+
+.fieldError {
+	color: #b63d53;
+	font-size: 11px;
+	font-weight: 500;
+	line-height: 1.4;
+}
+
+.geographyError {
+	margin: 0 0 15px;
+	padding: 10px 12px;
+	border: 1px solid #efc3cb;
+	border-radius: 9px;
+	color: #a33349;
+	background: #fff0f2;
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.geographyNote {
+	margin: -3px 0 0;
+	color: #858195;
+	font-size: 10px;
+	line-height: 1.5;
+}
+
+.defaultToggle {
+	display: flex;
+	align-items: center;
+	gap: 11px;
+	margin-top: 19px;
+	cursor: pointer;
+}
+
+.defaultToggle > input {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	opacity: 0;
+}
+
+.toggleTrack {
+	display: flex;
+	width: 38px;
+	height: 22px;
+	flex: 0 0 auto;
+	align-items: center;
+	padding: 3px;
+	border-radius: 20px;
+	background: #c9c6d2;
+	transition: background .18s ease;
+}
+
+.toggleTrack > span {
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
+	transition: transform .18s ease;
+}
+
+.defaultToggle > input:checked + .toggleTrack {
+	background: #7858ce;
+}
+
+.defaultToggle > input:checked + .toggleTrack > span {
+	transform: translateX(16px);
+}
+
+.defaultToggle > input:focus-visible + .toggleTrack {
+	outline: 3px solid rgba(125, 92, 206, .22);
+	outline-offset: 2px;
+}
+
+.defaultToggle strong,
+.defaultToggle small {
+	display: block;
+}
+
+.defaultToggle strong {
+	color: #343047;
+	font-size: 12px;
+	font-weight: 650;
+}
+
+.defaultToggle small {
+	margin-top: 3px;
+	color: #898597;
+	font-size: 11px;
+}
+
+.modalActions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+	margin-top: 22px;
+}
+
+.secondaryButton {
+	border-color: #dedbe8;
+	color: #625e70;
+	background: #fff;
+}
+
+.secondaryButton:hover:not(:disabled) {
+	border-color: #b9aed7;
+	color: #55427d;
+	background: #faf8ff;
+}
+
+.confirmBackdrop {
+	z-index: 1010;
+}
+
+.confirmModal {
+	width: min(390px, 100%);
+	padding: 27px;
+	border: 1px solid #e4e6f0;
+	border-radius: 17px;
+	color: #293250;
+	background: #fff;
+	box-shadow: 0 24px 80px rgba(20, 28, 59, .25);
+	text-align: center;
+}
+
+.confirmIcon {
+	display: grid;
+	width: 48px;
+	height: 48px;
+	margin: 0 auto;
+	place-items: center;
+	border-radius: 15px;
+	color: #c4485c;
+	background: #fff0f2;
+	font-size: 18px;
+}
+
+.confirmModal h2 {
+	margin: 15px 0 7px;
+	font-size: 17px;
+}
+
+.confirmModal p {
+	margin: 0;
+	color: #7a849d;
+	font-size: 12px;
+	line-height: 1.6;
+}
+
+.confirmModal .modalActions {
+	justify-content: center;
+}
+
+.dangerButton {
+	background: #b6415b;
+	box-shadow: none;
+}
+
+.dangerButton:hover:not(:disabled) {
+	background: #c64f69;
+}
+
+@media (max-width: 640px) {
+	.page {
+		padding: 0;
+	}
+
+	.backLink {
+		margin-bottom: 23px;
+	}
+
+	.header {
+		align-items: flex-start;
+		flex-direction: column;
+		gap: 19px;
+		margin-bottom: 23px;
+	}
+
+	.heading {
+		align-items: flex-start;
+		gap: 13px;
+	}
+
+	.headingIcon {
+		width: 43px;
+		height: 43px;
+		border-radius: 13px;
+		font-size: 18px;
+	}
+
+	.subtitle {
+		max-width: 440px;
+		font-size: 13px;
+	}
+
+	.header > .primaryButton {
+		width: 100%;
+	}
+
+	.addressSection {
+		padding: 17px 14px;
+		border-radius: 15px;
+	}
+
+	.addressCard {
+		padding: 16px 14px;
+	}
+
+	.cardTop {
+		flex-direction: column;
+		gap: 13px;
+	}
+
+	.cardActions {
+		width: 100%;
+		justify-content: flex-end;
+	}
+
+	.cardInfo {
+		margin: 14px 0 0;
+		font-size: 12px;
+	}
+
+	.modalBackdrop {
+		align-items: stretch;
+		padding: 0;
+	}
+
+	.modal {
+		width: 100%;
+		max-height: 100dvh;
+		border: 0;
+		border-radius: 0;
+	}
+
+	.modalHeader {
+		padding: 17px 18px 15px;
+	}
+
+	.modalIllustration {
+		display: none;
+	}
+
+	.addressForm {
+		padding: 17px 18px 28px;
+	}
+}
+
+@media (max-width: 440px) {
+	.formRow {
+		grid-template-columns: 1fr;
+		gap: 15px;
+	}
+
+	.modalActions {
+		position: sticky;
+		bottom: 0;
+		padding-top: 11px;
+		background: #fbfaff;
+	}
+
+	.modalActions > button {
+		flex: 1;
+		padding: 0 10px;
+	}
+}

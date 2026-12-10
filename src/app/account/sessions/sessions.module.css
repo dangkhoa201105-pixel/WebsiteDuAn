@@ -1,0 +1,161 @@
+.page {
+	color: #eef0ff;
+}
+
+.breadcrumb {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 1px 0 16px;
+	color: #aab4d6;
+	font-size: 10px;
+}
+
+.breadcrumb a {
+	color: #c1b6ff;
+}
+
+.pageHeader {
+	display: flex;
+	align-items: center;
+	gap: 13px;
+	margin-bottom: 20px;
+}
+
+.pageIcon,
+.securityIcon {
+	display: grid;
+	width: 42px;
+	height: 42px;
+	flex: 0 0 auto;
+	place-items: center;
+	border: 1px solid #dedaff;
+	border-radius: 12px;
+	color: #6253ce;
+	background: #eeecff;
+	font-size: 17px;
+}
+
+.eyebrow {
+	margin: 0 0 3px;
+	color: #7164d4;
+	font-size: 9px;
+	font-weight: 700;
+	letter-spacing: .12em;
+}
+
+.pageHeader h2 {
+	margin: 0 !important;
+	color: #f5f6ff !important;
+	font-size: 22px !important;
+}
+
+.pageHeader p:last-child {
+	margin: 4px 0 0;
+	color: #aab4d6;
+	font-size: 11px;
+}
+
+.sessionLayout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 205px;
+	align-items: start;
+	gap: 14px;
+}
+
+.sessionCard {
+	min-width: 0;
+}
+
+.sessionList :global(.ant-list-item) {
+	align-items: center;
+	padding: 13px 0;
+}
+
+.sessionList :global(.ant-list-item-meta-title) {
+	color: #303b5a;
+	font-size: 11px;
+	font-weight: 650;
+}
+
+.sessionList :global(.ant-list-item-meta-description) {
+	color: #7d879e;
+	font-size: 9px;
+	line-height: 1.7;
+}
+
+.deviceIcon {
+	display: grid;
+	width: 35px;
+	height: 35px;
+	place-items: center;
+	border: 1px solid #e0def8;
+	border-radius: 10px;
+	color: #6253ce;
+	background: #f0efff;
+	font-size: 15px;
+}
+
+.sessionList :global(.ant-btn) {
+	height: 27px;
+	font-size: 9px;
+}
+
+.securityPanel {
+	display: flex;
+	min-height: 250px;
+	align-items: center;
+	flex-direction: column;
+	justify-content: center;
+	padding: 18px;
+	border: 1px solid #e2e1f4;
+	border-radius: 12px;
+	background: linear-gradient(160deg, #f3f1ff, #fff);
+	text-align: center;
+}
+
+.securityIcon {
+	width: 55px;
+	height: 55px;
+	border-radius: 17px;
+	color: #5e51c9;
+	background: #e7e4ff;
+	font-size: 23px;
+}
+
+.securityPanel h2 {
+	margin: 13px 0 6px;
+	color: #37415f;
+	font-size: 12px;
+}
+
+.securityPanel > p {
+	margin: 0;
+	color: #7e879d;
+	font-size: 9px;
+	line-height: 1.6;
+}
+
+.securityNote {
+	display: flex;
+	align-items: flex-start;
+	gap: 6px;
+	padding: 9px;
+	margin-top: 13px;
+	border-radius: 8px;
+	color: #6960b4;
+	background: rgba(224, 220, 255, .65);
+	font-size: 8px;
+	line-height: 1.5;
+	text-align: left;
+}
+
+@media (max-width: 850px) {
+	.sessionLayout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.securityPanel {
+		min-height: 180px;
+	}
+}

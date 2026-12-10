@@ -1,0 +1,175 @@
+.page {
+	color: #eef0ff;
+}
+
+.breadcrumb {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 1px 0 16px;
+	color: #aab4d6;
+	font-size: 10px;
+}
+
+.breadcrumb a {
+	color: #c1b6ff;
+}
+
+.pageHeader {
+	display: flex;
+	align-items: center;
+	gap: 13px;
+	margin-bottom: 16px;
+}
+
+.pageIcon {
+	display: grid;
+	width: 42px;
+	height: 42px;
+	flex: 0 0 auto;
+	place-items: center;
+	border: 1px solid #dedaff;
+	border-radius: 12px;
+	color: #6253ce;
+	background: #eeecff;
+	font-size: 20px;
+}
+
+.eyebrow {
+	margin: 0 0 3px;
+	color: #7164d4;
+	font-size: 9px;
+	font-weight: 700;
+	letter-spacing: .12em;
+}
+
+.pageHeader h2 {
+	margin: 0 !important;
+	color: #f5f6ff !important;
+	font-size: 22px !important;
+}
+
+.pageHeader p:last-child {
+	margin: 4px 0 0;
+	color: #aab4d6;
+	font-size: 11px;
+}
+
+.metrics {
+	display: grid;
+	grid-template-columns: 1.3fr 1fr 1fr;
+	gap: 12px;
+}
+
+.progressMetric,
+.metricCard {
+	display: flex;
+	min-height: 100px;
+	align-items: center;
+	justify-content: space-between;
+	padding: 14px 17px;
+	border: 1px solid #e3e7f2;
+	border-radius: 12px;
+	background: #fff;
+	box-shadow: 0 5px 16px rgba(30, 43, 82, .045);
+}
+
+.progressMetric :global(.ant-progress) {
+	margin: 0;
+}
+
+.progressMetric :global(.ant-progress-text) {
+	color: #564ac3 !important;
+	font-size: 10px !important;
+	font-weight: 700;
+}
+
+.metricCard {
+	align-items: flex-start;
+	flex-direction: column;
+}
+
+.metricCard :global(.ant-typography-secondary),
+.progressMetric :global(.ant-typography-secondary) {
+	color: #808aa2;
+	font-size: 10px;
+}
+
+.metricCard h3 {
+	margin: 2px 0 !important;
+	color: #4f45bd !important;
+	font-size: 25px !important;
+	line-height: 1.1;
+}
+
+.metricCard > span:last-child {
+	color: #929ab0;
+	font-size: 9px;
+}
+
+.readingGrid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	align-items: start;
+	gap: 12px;
+}
+
+.readingCard {
+	min-width: 0;
+}
+
+.readingCard :global(.ant-card-body) {
+	padding: 14px;
+}
+
+.readingCard :global(.ant-space) {
+	gap: 9px !important;
+}
+
+.readingCard :global(.ant-list-item) {
+	padding: 10px 0;
+}
+
+.readingCard :global(.ant-list-item-meta-title) {
+	color: #303b5a;
+	font-size: 11px;
+}
+
+.readingCard :global(.ant-list-item-meta-description) {
+	color: #7d879e;
+	font-size: 9px;
+}
+
+.notificationCard {
+	grid-column: 1 / -1;
+}
+
+.disclaimer {
+	padding: 8px 11px;
+	border: 1px solid #e5e8f2;
+	border-radius: 9px;
+	background: #fff;
+}
+
+.disclaimer :global(.ant-checkbox-wrapper) {
+	color: #858da2;
+	font-size: 9px;
+}
+
+@media (max-width: 760px) {
+	.metrics {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.progressMetric {
+		grid-column: 1 / -1;
+	}
+
+	.readingGrid {
+		grid-template-columns: 1fr;
+	}
+
+	.notificationCard {
+		grid-column: auto;
+	}
+}

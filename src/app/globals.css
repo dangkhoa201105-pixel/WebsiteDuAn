@@ -1,8 +1,7 @@
 :root {
-  --background: #f7f5f0;
-  --foreground: #20231f;
+  --background: #03070d;
+  --foreground: #edf4ff;
 }
-
 
 html {
   height: 100%;
@@ -16,11 +15,12 @@ body {
 
 body {
   min-height: 100%;
+  margin: 0;
   display: flex;
   flex-direction: column;
   color: var(--foreground);
   background: var(--background);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: Inter, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -34,5 +34,11 @@ body {
 a {
   color: inherit;
   text-decoration: none;
+}
+
+button,
+input,
+select {
+  font: inherit;
 }
 

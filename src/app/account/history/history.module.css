@@ -1,0 +1,148 @@
+.page {
+	color: #eef0ff;
+}
+
+.breadcrumb {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin: 1px 0 16px;
+	color: #aab4d6;
+	font-size: 10px;
+}
+
+.breadcrumb a {
+	color: #c1b6ff;
+}
+
+.pageHeader {
+	display: flex;
+	align-items: center;
+	gap: 13px;
+	margin-bottom: 18px;
+}
+
+.pageIcon {
+	display: grid;
+	width: 42px;
+	height: 42px;
+	flex: 0 0 auto;
+	place-items: center;
+	border: 1px solid #dedaff;
+	border-radius: 12px;
+	color: #6253ce;
+	background: #eeecff;
+	font-size: 17px;
+}
+
+.eyebrow {
+	margin: 0 0 3px;
+	color: #7164d4;
+	font-size: 9px;
+	font-weight: 700;
+	letter-spacing: .12em;
+}
+
+.pageHeader h1 {
+	margin: 0;
+	color: #f5f6ff;
+	font-size: 22px;
+}
+
+.pageHeader p:last-child {
+	margin: 4px 0 0;
+	color: #aab4d6;
+	font-size: 11px;
+}
+
+.historyPanel {
+	padding: 14px;
+	border: 1px solid #e2e6f0;
+	border-radius: 12px;
+	background: #fff;
+	box-shadow: 0 5px 16px rgba(30, 43, 82, .045);
+}
+
+.filters {
+	display: flex;
+	align-items: flex-end;
+	gap: 9px;
+	margin-bottom: 14px;
+}
+
+.filters label {
+	display: grid;
+	min-width: 130px;
+	gap: 5px;
+	color: #7d879e;
+	font-size: 10px;
+	font-weight: 600;
+}
+
+.filters input,
+.filters select {
+	width: 100%;
+	min-height: 34px;
+	padding: 0 9px;
+	border: 1px solid #dfe3ed;
+	border-radius: 7px;
+	color: #293149;
+	background: #fff;
+	font: inherit;
+}
+
+.filters .searchFilter {
+	flex: 1;
+}
+
+.tabs :global(.ant-tabs-nav) {
+	margin-bottom: 12px;
+}
+
+.tabs :global(.ant-tabs-tab) {
+	font-size: 10px;
+}
+
+.tabs :global(.ant-table-wrapper) {
+	max-width: 100%;
+}
+
+.notesCard {
+	margin-top: 12px;
+	background: #f8f9fd;
+	box-shadow: none;
+}
+
+.notesCard p {
+	margin: 0 0 7px;
+	color: #7c869d;
+	font-size: 9px;
+	line-height: 1.65;
+}
+
+.notesCard p:last-child {
+	margin-bottom: 0;
+}
+
+@media (max-width: 640px) {
+	.historyPanel {
+		padding: 9px;
+	}
+
+	.pageHeader h1 {
+		font-size: 20px;
+	}
+
+	.filters {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.filters label {
+		min-width: 0;
+	}
+
+	.filters .searchFilter {
+		grid-column: 1 / -1;
+	}
+}

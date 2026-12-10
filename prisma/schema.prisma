@@ -9,7 +9,13 @@ datasource db {
 
 enum Role {
   USER
+  LIBRARIAN
   ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  LOCKED
 }
 
 enum RentalStatus {
@@ -17,62 +23,694 @@ enum RentalStatus {
   ACTIVE
   RETURNED
   CANCELLED
+  EXPIRED
+}
+
+enum RentalMode {
+  ONLINE
+  OFFLINE
+}
+
+enum RefundStatus {
+  NONE
+  PENDING
+  CONFIRMED
+  SIMULATED
+  FAILED
+}
+
+enum OrderStatus {
+  CONFIRMED
+  CANCELLED
+  EXPIRED
+}
+
+enum DeliveryStatus {
+  NOT_TRACKED
+  AWAITING_QUOTE
+  AWAITING_PAYMENT
+  PREPARING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  EXPIRED
+}
+
+enum PaymentMethod {
+  CASH
+  SIMULATED
+  PAYOS
+  PAYOS_SANDBOX
+  SEPAY
+  SEPAY_TEST
+}
+
+enum ShippingMethod {
+  STANDARD
+  EXPRESS
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+}
+
+enum LoanRequestPaymentStatus {
+  PENDING
+  PAID
+  EXPIRED
+}
+
+enum SePayTransactionStatus {
+  APPLIED
+  UNMATCHED
+  AMOUNT_MISMATCH
+  WRONG_ACCOUNT
+  LATE_PAYMENT
+  OUTGOING
+}
+
+enum VoucherDiscountType {
+  FIXED
+  PERCENT
+}
+
+enum CoinTransactionType {
+  EARN
+  SPEND
+  REFUND
+  ADJUST
+  SPIN
+}
+
+enum CopyStatus {
+  AVAILABLE
+  ON_LOAN
+  RESERVED
+  DAMAGED
+  LOST
+  MAINTENANCE
+  DISPOSED
+}
+
+enum ReservationStatus {
+  WAITING
+  READY
+  FULFILLED
+  CANCELLED
+  EXPIRED
+}
+
+enum InventoryMovementType {
+  INTAKE
+  ADJUSTMENT
+  LOAN
+  RETURN
+  RESERVED
+  RESERVATION_RELEASE
+  DAMAGED
+  LOST
+  REPAIRED
+  DISPOSED
+  BOOK_SALE
+  SALE_RETURN
+}
+
+enum NotificationType {
+  RESERVATION_READY
+  DUE_SOON
+  OVERDUE
+  ORDER_STATUS
+}
+
+enum SecurityAlertStatus {
+  OPEN
+  ACKNOWLEDGED
+  RESOLVED
 }
 
 model User {
-  id           String   @id @default(cuid())
-  name         String
-  email        String   @unique
-  phone        String   @default("")
-  avatarUrl    String?
-  coverUrl     String?
-  passwordHash String
-  role         Role     @default(USER)
-  rentals      Rental[]
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id                  String               @id @default(cuid())
+  name                String
+  email               String               @unique
+  phone               String               @default("")
+  avatarUrl           String?
+  coverUrl            String?
+  passwordHash        String
+  role                Role                 @default(USER)
+  status              AccountStatus        @default(ACTIVE)
+  failedLoginAttempts Int                  @default(0)
+  tokenVersion        Int                  @default(0)
+  loginSessions       LoginSession[]
+  addresses           UserAddress[]
+  purchaseCart        PurchaseCart?
+  rentalCart          RentalCart?
+  orderStatusHistory  OrderStatusHistory[]
+  rentals             Rental[]
+  loanRequests        LoanRequest[]
+  reservations        Reservation[]
+  orders              Order[]
+  voucherRedemptions  VoucherRedemption[]
+  auditLogs           AuditLog[]
+  loginAttempts       LoginAttempt[]
+  inventoryMovements  InventoryMovement[]
+  notifications       Notification[]
+  securityAlerts      SecurityAlert[]
+  readingProfile      ReadingProfile?
+  coinWallet          CoinWallet?
+  coinTransactions    CoinTransaction[]
+  luckySpinPlays      LuckySpinPlay[]
+  issuedVouchers      Voucher[]            @relation("IssuedVouchers")
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
 }
 
 model Category {
-  id          String @id @default(cuid())
-  name        String @unique
-  slug        String @unique
-  books       Book[]
+  id    String @id @default(cuid())
+  name  String @unique
+  slug  String @unique
+  books Book[]
 }
 
 model Book {
-  id          String   @id @default(cuid())
-  title       String
-  slug        String   @unique
-  author      String
-  description String
-  coverUrl    String?
-  featured    Boolean  @default(false)
-  pricePerDay Int
-  stock       Int      @default(0)
-  available   Int      @default(0)
-  categoryId  String
-  category    Category @relation(fields: [categoryId], references: [id])
-  rentals     Rental[]
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id                 String              @id @default(cuid())
+  title              String
+  slug               String              @unique
+  author             String
+  description        String
+  readerContent      String?             @db.Text
+  hasDigitalContent  Boolean             @default(false)
+  readerAssets       EbookAsset[]
+  coverUrl           String?
+  featured           Boolean             @default(false)
+  pricePerDay        Int
+  stock              Int                 @default(0)
+  available          Int                 @default(0)
+  salePrice          Int                 @default(0)
+  saleStock          Int                 @default(0)
+  categoryId         String
+  category           Category            @relation(fields: [categoryId], references: [id])
+  rentals            Rental[]
+  orderItems         OrderItem[]
+  copies             BookCopy[]
+  reservations       Reservation[]
+  inventoryMovements InventoryMovement[]
+  purchaseCartItems  PurchaseCartItem[]
+  rentalCartItems    RentalCartItem[]
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+}
+
+model EbookAsset {
+  id               String   @id @default(cuid())
+  bookId           String
+  publicId         String   @unique
+  resourceType     String   @default("image")
+  format           String
+  mimeType         String
+  originalFilename String
+  bytes            Int
+  version          Int
+  position         Int
+  book             Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  createdAt        DateTime @default(now())
+
+  @@index([bookId, position])
+}
+
+model UserAddress {
+  id              String   @id @default(cuid())
+  userId          String
+  label           String
+  recipientName   String
+  recipientPhone  String
+  addressDetail   String
+  addressWard     String
+  addressDistrict String?
+  addressProvince String
+  deliveryNote    String?
+  isDefault       Boolean  @default(false)
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orders          Order[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([userId, isDefault, createdAt])
+}
+
+model PurchaseCart {
+  id        String             @id @default(cuid())
+  userId    String             @unique
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     PurchaseCartItem[]
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+}
+
+model PurchaseCartItem {
+  id        String       @id @default(cuid())
+  cartId    String
+  bookId    String
+  quantity  Int
+  cart      PurchaseCart @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  book      Book         @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@unique([cartId, bookId])
+  @@index([cartId, updatedAt])
+}
+
+model RentalCart {
+  id         String           @id @default(cuid())
+  userId     String           @unique
+  rentalMode RentalMode       @default(OFFLINE)
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items      RentalCartItem[]
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+}
+
+model RentalCartItem {
+  id        String     @id @default(cuid())
+  cartId    String
+  bookId    String
+  days      Int        @default(7)
+  cart      RentalCart @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  book      Book       @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@unique([cartId, bookId])
+  @@index([cartId, updatedAt])
+}
+
+model Voucher {
+  id             String              @id @default(cuid())
+  code           String              @unique
+  issuedToUserId String?
+  description    String?
+  type           VoucherDiscountType
+  value          Int
+  minSubtotal    Int                 @default(0)
+  maxDiscount    Int?
+  usageLimit     Int?
+  usedCount      Int                 @default(0)
+  startsAt       DateTime
+  expiresAt      DateTime?
+  isActive       Boolean             @default(true)
+  orders         Order[]
+  redemptions    VoucherRedemption[]
+  issuedTo       User?               @relation("IssuedVouchers", fields: [issuedToUserId], references: [id], onDelete: Cascade)
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@index([isActive, startsAt, expiresAt])
+  @@index([issuedToUserId])
+}
+
+model VoucherRedemption {
+  id             String   @id @default(cuid())
+  voucherId      String
+  userId         String
+  orderId        String   @unique
+  discountAmount Int
+  voucher        Voucher  @relation(fields: [voucherId], references: [id], onDelete: Restrict)
+  user           User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+
+  @@unique([voucherId, userId])
+  @@index([voucherId, createdAt])
+}
+
+model Shipment {
+  id             String    @id @default(cuid())
+  orderId        String    @unique
+  carrier        String?
+  serviceName    String?
+  trackingNumber String?
+  trackingUrl    String?
+  shippedAt      DateTime?
+  deliveredAt    DateTime?
+  order          Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 }
 
 model Rental {
-  id         String        @id @default(cuid())
-  userId     String
-  bookId     String
-  startDate  DateTime
-  dueDate    DateTime
-  returnedAt DateTime?
-  days       Int
-  total      Int
-  status     RentalStatus  @default(PENDING)
-  user       User          @relation(fields: [userId], references: [id])
-  book       Book          @relation(fields: [bookId], references: [id])
-  createdAt  DateTime      @default(now())
-  updatedAt  DateTime      @updatedAt
+  id                 String       @id @default(cuid())
+  userId             String
+  bookId             String
+  rentalMode         RentalMode   @default(OFFLINE)
+  startDate          DateTime
+  dueDate            DateTime
+  returnedAt         DateTime?
+  days               Int
+  total              Int
+  amountPaid         Int          @default(0)
+  refundableDeposit  Int          @default(0)
+  refundedAmount     Int          @default(0)
+  refundStatus       RefundStatus @default(NONE)
+  paidAt             DateTime?
+  refundedAt         DateTime?
+  refundRecordedAt   DateTime?
+  depositForfeitedAt DateTime?
+  extendedCount      Int          @default(0)
+  loanRequestId      String?
+  copyId             String?
+  status             RentalStatus @default(PENDING)
+  user               User         @relation(fields: [userId], references: [id])
+  book               Book         @relation(fields: [bookId], references: [id])
+  loanRequest        LoanRequest? @relation(fields: [loanRequestId], references: [id], onDelete: SetNull)
+  copy               BookCopy?    @relation(fields: [copyId], references: [id], onDelete: Restrict)
+  fine               Fine?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
 
   @@index([userId, status])
   @@index([bookId, dueDate])
+  @@index([loanRequestId])
+  @@index([copyId, status])
+}
+
+model BookCopy {
+  id           String              @id @default(cuid())
+  bookId       String
+  barcode      String              @unique
+  status       CopyStatus          @default(AVAILABLE)
+  condition    String              @default("GOOD")
+  notes        String?
+  acquiredAt   DateTime            @default(now())
+  book         Book                @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  rentals      Rental[]
+  reservations Reservation[]
+  movements    InventoryMovement[]
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  @@index([bookId, status])
+}
+
+model InventoryMovement {
+  id        String                @id @default(cuid())
+  bookId    String
+  copyId    String?
+  actorId   String?
+  type      InventoryMovementType
+  quantity  Int
+  notes     String?
+  metadata  Json?
+  book      Book                  @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  copy      BookCopy?             @relation(fields: [copyId], references: [id], onDelete: SetNull)
+  actor     User?                 @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  createdAt DateTime              @default(now())
+
+  @@index([bookId, createdAt])
+  @@index([copyId, createdAt])
+  @@index([actorId, createdAt])
+}
+
+model Reservation {
+  id         String            @id @default(cuid())
+  userId     String
+  bookId     String
+  copyId     String?
+  status     ReservationStatus @default(WAITING)
+  readyUntil DateTime?
+  user       User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  book       Book              @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  copy       BookCopy?         @relation(fields: [copyId], references: [id], onDelete: SetNull)
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  @@index([bookId, status, createdAt])
+  @@index([userId, status, createdAt])
+  @@index([copyId, status])
+}
+
+model ReadingProfile {
+  id                  String   @id @default(cuid())
+  userId              String   @unique
+  monthlyReadingGoal  Int      @default(4)
+  preferredCategories String[] @default([])
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  updatedAt           DateTime @updatedAt
+}
+
+model Notification {
+  id          String           @id @default(cuid())
+  userId      String
+  type        NotificationType
+  title       String
+  message     String
+  referenceId String?
+  readAt      DateTime?
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime         @default(now())
+
+  @@unique([userId, type, referenceId])
+  @@index([userId, readAt, createdAt])
+}
+
+model SecurityAlert {
+  id          String              @id @default(cuid())
+  dedupeKey   String              @unique
+  type        String
+  severity    String              @default("MEDIUM")
+  status      SecurityAlertStatus @default(OPEN)
+  description String
+  metadata    Json?
+  userId      String?
+  user        User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  @@index([status, createdAt])
+  @@index([type, createdAt])
+}
+
+model LoanRequest {
+  id               String                   @id @default(cuid())
+  userId           String
+  idempotencyKey   String
+  requestHash      String
+  paymentMethod    PaymentMethod            @default(SIMULATED)
+  paymentStatus    LoanRequestPaymentStatus @default(PENDING)
+  paymentOrderCode Int?                     @unique
+  paymentLinkId    String?                  @unique
+  checkoutUrl      String?
+  paymentQrCode    String?                  @db.Text
+  paymentExpiresAt DateTime?
+  paymentReference String?
+  sepayPaymentCode String?                  @unique
+  user             User                     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  rentals          Rental[]
+  createdAt        DateTime                 @default(now())
+
+  @@unique([userId, idempotencyKey])
+  @@index([createdAt])
+}
+
+model Order {
+  id                String               @id @default(cuid())
+  userId            String
+  status            OrderStatus          @default(CONFIRMED)
+  deliveryStatus    DeliveryStatus       @default(NOT_TRACKED)
+  paymentMethod     PaymentMethod
+  paymentStatus     PaymentStatus        @default(PENDING)
+  subtotal          Int                  @default(0)
+  shippingFee       Int?
+  total             Int
+  recipientName     String?
+  recipientPhone    String?
+  addressDetail     String?
+  addressWard       String?
+  addressDistrict   String?
+  addressProvince   String?
+  deliveryNote      String?
+  shippingMethod    ShippingMethod?
+  discountAmount    Int                  @default(0)
+  coinsSpent        Int                  @default(0)
+  coinDiscount      Int                  @default(0)
+  voucherCode       String?
+  addressId         String?
+  voucherId         String?
+  paymentOrderCode  Int?                 @unique
+  paymentLinkId     String?              @unique
+  checkoutUrl       String?
+  paymentQrCode     String?              @db.Text
+  paymentExpiresAt  DateTime?
+  paymentReference  String?
+  sepayPaymentCode  String?              @unique
+  paidAt            DateTime?
+  idempotencyKey    String?              @unique
+  requestHash       String?
+  user              User                 @relation(fields: [userId], references: [id], onDelete: Restrict)
+  address           UserAddress?         @relation(fields: [addressId], references: [id], onDelete: SetNull)
+  voucher           Voucher?             @relation(fields: [voucherId], references: [id], onDelete: SetNull)
+  items             OrderItem[]
+  shipment          Shipment?
+  statusHistory     OrderStatusHistory[]
+  voucherRedemption VoucherRedemption?
+  coinTransactions  CoinTransaction[]
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status, paymentStatus])
+  @@index([addressId])
+  @@index([voucherId])
+}
+
+model CoinWallet {
+  userId    String   @id
+  balance   Int      @default(0)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model CoinTransaction {
+  id             String              @id @default(cuid())
+  userId         String
+  orderId        String?
+  type           CoinTransactionType
+  amount         Int
+  balanceAfter   Int
+  sourceType     String
+  sourceId       String
+  idempotencyKey String              @unique
+  description    String
+  user           User                @relation(fields: [userId], references: [id], onDelete: Restrict)
+  order          Order?              @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  createdAt      DateTime            @default(now())
+
+  @@unique([userId, sourceType, sourceId, type])
+  @@index([userId, createdAt])
+  @@index([orderId])
+}
+
+model LuckySpinPlay {
+  id           String   @id @default(cuid())
+  userId       String
+  spinDate     String
+  rewardType   String
+  rewardAmount Int      @default(0)
+  voucherCode  String?
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+
+  @@unique([userId, spinDate])
+  @@index([userId, createdAt])
+}
+
+model SePayTransaction {
+  id              BigInt
+  mode            String
+  gateway         String
+  transactionDate String
+  accountNumber   String
+  transferType    String
+  transferAmount  BigInt
+  content         String                 @db.Text
+  paymentCode     String?
+  referenceCode   String?
+  status          SePayTransactionStatus
+  orderId         String?
+  loanRequestId   String?
+  payload         Json
+  receivedAt      DateTime               @default(now())
+
+  @@id([mode, id])
+  @@index([paymentCode, receivedAt])
+  @@index([status, receivedAt])
+  @@index([orderId])
+  @@index([loanRequestId])
+}
+
+model OrderStatusHistory {
+  id             String         @id @default(cuid())
+  orderId        String
+  actorId        String?
+  orderStatus    OrderStatus
+  deliveryStatus DeliveryStatus
+  paymentStatus  PaymentStatus
+  note           String?
+  order          Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  actor          User?          @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  createdAt      DateTime       @default(now())
+
+  @@index([orderId, createdAt])
+  @@index([actorId, createdAt])
+}
+
+model OrderItem {
+  id        String @id @default(cuid())
+  orderId   String
+  bookId    String
+  title     String
+  unitPrice Int
+  quantity  Int
+  subtotal  Int
+  order     Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  book      Book   @relation(fields: [bookId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, bookId])
+  @@index([bookId])
+}
+
+model Fine {
+  id        String    @id @default(cuid())
+  rentalId  String    @unique
+  amount    Int
+  reason    String
+  paidAt    DateTime?
+  rental    Rental    @relation(fields: [rentalId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+
+  @@index([paidAt, createdAt])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String?
+  metadata  Json?
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([actorId, createdAt])
+  @@index([entity, entityId])
+}
+
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  userId    String?
+  email     String
+  ipAddress String
+  success   Boolean
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+
+  @@index([email, success, createdAt])
+  @@index([ipAddress, success, createdAt])
+}
+
+model LoginSession {
+  id         String    @id @default(cuid())
+  userId     String
+  userAgent  String?
+  ipAddress  String?
+  expiresAt  DateTime
+  lastSeenAt DateTime  @default(now())
+  revokedAt  DateTime?
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now())
+
+  @@index([userId, revokedAt, expiresAt])
+  @@index([expiresAt])
 }

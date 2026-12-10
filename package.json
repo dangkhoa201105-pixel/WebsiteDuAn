@@ -4,18 +4,29 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma migrate deploy && next build",
     "start": "next start",
     "lint": "eslint",
-    "db:seed": "tsx prisma/seed.ts",
+    "test": "tsx --test tests/catalog.test.ts tests/address-validation.test.ts tests/order-notifications.test.ts tests/cart-merge.test.ts tests/cart-stores.test.ts tests/commerce-requests.test.ts tests/delivery-pricing.test.ts tests/library.integration.test.ts tests/catalog-seed.integration.test.ts tests/payos.test.ts tests/sepay.test.ts tests/sepay.integration.test.ts tests/reading-access.test.ts tests/rental-pricing.test.ts tests/vouchers.test.ts tests/booknest-coins.test.ts tests/booknest-coins.integration.test.ts tests/lucky-spin.test.ts",
+    "test:integration:local": "tsx scripts/test-integration-local.ts",
+    "worker:library": "tsx scripts/library-worker.ts",
+    "db:seed": "prisma db seed",
+    "db:seed:catalog": "tsx prisma/seed-catalog.ts",
+    "db:create-admin": "tsx scripts/create-admin.ts",
     "postinstall": "prisma generate"
+  },
+  "prisma": {
+    "schema": "prisma/schema.prisma",
+    "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
     "@ant-design/icons": "^5.6.1",
     "@hookform/resolvers": "^5.9.1",
+    "@payos/node": "^2.0.5",
     "@prisma/client": "^6.19.3",
     "antd": "^5.29.3",
     "bcryptjs": "^3.0.3",
+    "cloudinary": "^2.11.0",
     "jose": "^6.2.12",
     "next": "^15.5.25",
     "react": "^19.3.0",
