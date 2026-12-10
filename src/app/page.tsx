@@ -141,12 +141,18 @@ export default function HomePage() {
 					<a href="#about">Về BookNest</a>
 					<Link href="/purchase/cart">Giỏ mua ({purchaseCartCount})</Link>
 					<Link href="/rental/cart">Giỏ thuê ({rentalCartCount})</Link>
+					<Link className={styles.luckySpinLink} href="/account/lucky-spin">
+						<span aria-hidden="true">🎁</span> Vòng quay may mắn
+					</Link>
 				</nav>
 				<AccountMenu />
 			</header>
-			<nav className={styles.mobileCarts} aria-label="Giỏ hàng">
+			<nav className={styles.mobileCarts} aria-label="Điều hướng nhanh">
 				<Link href="/purchase/cart">Giỏ mua ({purchaseCartCount})</Link>
 				<Link href="/rental/cart">Giỏ thuê ({rentalCartCount})</Link>
+				<Link className={styles.luckySpinLink} href="/account/lucky-spin">
+					<span aria-hidden="true">🎁</span> Vòng quay may mắn
+				</Link>
 			</nav>
 
 			<section className={styles.hero}>

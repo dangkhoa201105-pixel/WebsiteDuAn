@@ -60,6 +60,36 @@
 	color: #a46643;
 }
 
+.luckySpinLink {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 8px 12px;
+	border: 1px solid #e6d3aa;
+	border-radius: 999px;
+	color: #5d4721;
+	background: #f4ead1;
+	font-size: 12px;
+	font-weight: 700;
+	white-space: nowrap;
+	transition: color 160ms ease, background 160ms ease, transform 160ms ease;
+}
+
+.luckySpinLink:hover {
+	color: #68491b;
+	background: #ead9b5;
+	transform: translateY(-1px);
+}
+
+.luckySpinLink:focus-visible {
+	outline: 2px solid var(--green);
+	outline-offset: 3px;
+}
+
+.luckySpinLink > span {
+	font-size: 14px;
+}
+
 .mobileCarts {
 	display: none;
 }
@@ -807,11 +837,18 @@
 	.mobileCarts {
 		display: flex;
 		justify-content: flex-end;
-		gap: 18px;
+		align-items: center;
+		gap: 9px;
 		width: min(100% - 36px, 520px);
 		margin: -3px auto 13px;
-		font-size: 12px;
+		font-size: 10px;
 		font-weight: 700;
+	}
+
+	.mobileCarts .luckySpinLink {
+		gap: 4px;
+		padding: 5px 8px;
+		font-size: 10px;
 	}
 
 	.hero {
