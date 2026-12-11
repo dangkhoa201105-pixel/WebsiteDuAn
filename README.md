@@ -54,7 +54,7 @@ Tài khoản có vai trò `USER`, `LIBRARIAN`, `ADMIN`; đăng nhập sai 5 lầ
 
 | Nhóm | Endpoint | Quyền |
 | --- | --- | --- |
-| Catalog | `GET /api/books?q=&category=&page=&limit=`, `GET /api/books/:id` | Công khai |
+| Catalog | `GET /api/books?q=&category=&page=&limit=`, `GET /api/books/:id-or-slug` | Công khai |
 | Tài khoản | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET/PATCH /api/account` | Công khai / tài khoản |
 | Địa chỉ | `GET/POST /api/account/addresses`, `PATCH/DELETE /api/account/addresses/:id` | Chủ tài khoản |
 | Giỏ hàng | `GET/POST/PUT /api/cart/purchase`, `GET/POST/PUT /api/cart/rental` | Chủ tài khoản |
@@ -88,6 +88,7 @@ Thuê và mua hàng nhận `Idempotency-Key` tùy chọn để tránh giao dịc
 - **Tác vụ nền:** chạy `npm run worker:library` như một process riêng để tự hết hạn lượt giữ và tạo nhắc hạn/quá hạn; cấu hình chu kỳ bằng `LIBRARY_WORKER_INTERVAL_SECONDS`.
 - **Quản lý phiên:** `/account/sessions` liệt kê các phiên đăng nhập đang hoạt động và cho phép thu hồi từng phiên; đổi quyền hoặc khóa tài khoản thu hồi các phiên hiện có.
 - **Catalog API:** `GET /api/books` hỗ trợ phân trang, tìm kiếm, thể loại, khoảng giá, lọc còn sách và sắp xếp. OpenAPI JSON tại `GET /api/openapi`.
+- **Chi tiết sách:** `/books/[id]` hiển thị thông tin và số tồn từ PostgreSQL; route chấp nhận cả `Book.id` và `Book.slug`. Thẻ sách và kết quả tìm kiếm trên trang chủ liên kết bằng slug. Dữ liệu đánh giá chưa có model/database nên không dùng điểm xếp hạng giả từ bộ dữ liệu tĩnh.
 - **Chẩn đoán:** API trả header `x-request-id`; lỗi máy chủ trong các giao dịch quan trọng được log có cấu trúc và không đưa dữ liệu bí mật vào log.
 - **Service layer:** nghiệp vụ tạo đặt trước được tách khỏi HTTP route tại `src/lib/services/reservation-service.ts`; integration test xác minh notification, audit log, bản sách và reservation cùng được ghi nhận.
 - **Postman:** collection có sẵn các luồng health check, catalog, đăng nhập, mượn-trả, đặt trước, hồ sơ đọc và API quản trị. Cấu hình mật khẩu qua collection variables, không ghi mật khẩu vào collection.

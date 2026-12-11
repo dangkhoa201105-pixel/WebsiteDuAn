@@ -52,6 +52,7 @@ test("catalog mode filters require only the inventory relevant to that mode", ()
 test("catalog response normalization supports arrays and paginated data envelopes", () => {
 	const book: CatalogBook = {
 		id: "book-1",
+		slug: "book-one",
 		title: "Book One",
 		author: "Author",
 		description: "Description",
@@ -76,4 +77,23 @@ test("catalog response normalization supports arrays and paginated data envelope
 		meta: { page: 2, limit: 10, total: 15, pageCount: 2 },
 	});
 	assert.throws(() => normalizeCatalogResponse({ data: { books: [book] } }), /Định dạng phản hồi danh mục/);
+});
+
+test("catalog books require a slug for detail-page links", () => {
+	const book = {
+		id: "book-1",
+		title: "Book One",
+		author: "Author",
+		description: "Description",
+		coverUrl: null,
+		featured: false,
+		pricePerDay: 1000,
+		available: 2,
+		salePrice: 10000,
+		saleStock: 1,
+		hasDigitalContent: false,
+		category: { name: "Fiction" },
+	};
+
+	assert.throws(() => normalizeCatalogResponse([book]), /không đúng định dạng/);
 });

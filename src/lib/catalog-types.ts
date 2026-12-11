@@ -1,5 +1,6 @@
 export type CatalogBook = {
 	id: string;
+	slug: string;
 	title: string;
 	author: string;
 	description: string;
@@ -29,6 +30,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function isCatalogBook(value: unknown): value is CatalogBook {
 	if (!isRecord(value) || !isRecord(value.category)) return false;
 	return typeof value.id === "string"
+		&& typeof value.slug === "string"
 		&& typeof value.title === "string"
 		&& typeof value.author === "string"
 		&& typeof value.description === "string"

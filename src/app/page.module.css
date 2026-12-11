@@ -530,8 +530,18 @@
 	transition: transform 250ms ease;
 }
 
+.coverLink {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
 .bookCard:hover .cover {
 	transform: scale(1.035);
+}
+
+.bookInfo h3 a:hover {
+	color: #a46643;
 }
 
 .coverFallback {

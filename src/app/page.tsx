@@ -311,16 +311,28 @@ export default function HomePage() {
 								<article className={styles.bookCard} key={book.id}>
 									<div className={styles.coverWrap}>
 										{book.coverUrl ? (
-											<div
-												className={styles.cover}
-												role="img"
-												aria-label={`Bìa sách ${book.title}`}
-												style={{ backgroundImage: `url("${book.coverUrl.replaceAll('"', "%22")}")` }}
-											/>
+											<Link
+												className={styles.coverLink}
+												href={`/books/${encodeURIComponent(book.slug)}`}
+												aria-label={`Xem chi tiết ${book.title}`}
+											>
+												<div
+													className={styles.cover}
+													role="img"
+													aria-label={`Bìa sách ${book.title}`}
+													style={{ backgroundImage: `url("${book.coverUrl.replaceAll('"', "%22")}")` }}
+												/>
+											</Link>
 										) : (
-											<div className={`${styles.cover} ${styles.coverFallback}`} aria-label={`Sách ${book.title}`}>
-												<span>BOOK<br />NEST</span>
-											</div>
+											<Link
+												className={styles.coverLink}
+												href={`/books/${encodeURIComponent(book.slug)}`}
+												aria-label={`Xem chi tiết ${book.title}`}
+											>
+												<div className={`${styles.cover} ${styles.coverFallback}`} aria-label={`Sách ${book.title}`}>
+													<span>BOOK<br />NEST</span>
+												</div>
+											</Link>
 										)}
 										{book.featured && <span className={styles.featuredBadge}>Được yêu thích</span>}
 										<span className={styles.formatBadge}>
@@ -329,7 +341,7 @@ export default function HomePage() {
 									</div>
 									<div className={styles.bookInfo}>
 										<span className={styles.bookCategory}>{book.category.name}</span>
-										<h3>{book.title}</h3>
+										<h3><Link href={`/books/${encodeURIComponent(book.slug)}`}>{book.title}</Link></h3>
 										<p className={styles.author}>{book.author}</p>
 										<p className={styles.description}>{book.description}</p>
 										<div className={styles.bookFooter}>
