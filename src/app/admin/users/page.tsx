@@ -19,14 +19,10 @@ import {
 } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import {
-	BarChartOutlined,
-	BookOutlined,
 	CalendarOutlined,
 	CheckCircleFilled,
-	DashboardOutlined,
 	EditOutlined,
 	EyeOutlined,
-	FileTextOutlined,
 	FilterOutlined,
 	LockFilled,
 	MoreOutlined,
@@ -34,8 +30,6 @@ import {
 	ReadOutlined,
 	ReloadOutlined,
 	SearchOutlined,
-	SettingOutlined,
-	ShoppingCartOutlined,
 	SafetyCertificateOutlined,
 	TeamOutlined,
 	UserAddOutlined,
@@ -59,7 +53,6 @@ type User = {
 	_count: { rentals: number; orders: number };
 };
 type UserStats = { total: number; active: number; locked: number; newThisMonth: number };
-type UserProfile = { name: string; role: Role; avatarUrl: string | null };
 type PageResponse = {
 	data: User[];
 	meta: { page: number; limit: number; total: number; pageCount: number };
@@ -98,7 +91,6 @@ export default function UsersPage() {
 	const [form] = Form.useForm<UserForm>();
 	const [users, setUsers] = useState<User[]>([]);
 	const [stats, setStats] = useState<UserStats>({ total: 0, active: 0, locked: 0, newThisMonth: 0 });
-	const [profile, setProfile] = useState<UserProfile | null>(null);
 	const [searchInput, setSearchInput] = useState("");
 	const [search, setSearch] = useState("");
 	const [role, setRole] = useState<Role | "ALL">("ALL");
@@ -118,24 +110,6 @@ export default function UsersPage() {
 		const timeout = window.setTimeout(() => setSearch(searchInput.trim()), 300);
 		return () => window.clearTimeout(timeout);
 	}, [searchInput]);
-
-	useEffect(() => {
-		let cancelled = false;
-		void fetch("/api/account", { cache: "no-store" }).then(async (response) => {
-			if (response.status === 401 || response.status === 403) {
-				router.replace("/login?next=%2Fadmin%2Fusers");
-				return null;
-			}
-			const result = await response.json();
-			if (!response.ok) throw new Error(result.message ?? "Không thể tải thông tin quản trị viên");
-			return result as UserProfile;
-		}).then((result) => {
-			if (result && !cancelled) setProfile(result);
-		}).catch((error: unknown) => {
-			if (!cancelled) messageApi.error(error instanceof Error ? error.message : "Không thể tải thông tin quản trị viên");
-		});
-		return () => { cancelled = true; };
-	}, [messageApi, router]);
 
 	const load = useCallback(async () => {
 		setLoading(true);
@@ -325,64 +299,18 @@ export default function UsersPage() {
 		},
 	];
 
-	return <div className={styles.dashboard}>
+	return <main className={styles.content}>
 		{contextHolder}
-		<aside className={styles.sidebar}>
-			<Link href="/admin" className={styles.brand}>
-				<span className={styles.brandIcon}><ReadOutlined /></span>
-				<span><strong>BookNest</strong><small>Quản trị hệ thống</small></span>
-			</Link>
-			<nav className={styles.navigation} aria-label="Điều hướng quản trị">
-				<Link href="/admin" className={styles.navItem}><DashboardOutlined /><span>Tổng quan</span></Link>
-				<Link href="/admin/books" className={styles.navItem}><BookOutlined /><span>Quản lý sách</span></Link>
-				<Link href="/staff/orders" className={styles.navItem}><ShoppingCartOutlined /><span>Quản lý đơn hàng</span></Link>
-				<Link href="/staff/loans" className={styles.navItem}><CalendarOutlined /><span>Quản lý thuê sách</span></Link>
-				<Link href="/admin/users" className={`${styles.navItem} ${styles.navActive}`}><TeamOutlined /><span>Quản lý người dùng</span></Link>
-				<Link href="/admin/reservations" className={styles.navItem}><FileTextOutlined /><span>Quản lý đặt trước</span></Link>
-				<Link href="/admin" className={styles.navItem}><BarChartOutlined /><span>Báo cáo thống kê</span></Link>
-				<Link href="/admin/security" className={styles.navItem}><SettingOutlined /><span>Trung tâm bảo mật</span></Link>
-				<Link href="/admin/audit-logs" className={styles.navItem}><SafetyCertificateOutlined /><span>Nhật ký hoạt động</span></Link>
-			</nav>
-			<Link href="/admin/security" className={styles.supportCard}>
-				<span className={styles.supportIcon}><SafetyCertificateOutlined /></span>
-				<strong>Trung tâm bảo mật</strong>
-				<span>Theo dõi cảnh báo và hoạt động quản trị.</span>
-				<span className={styles.supportLink}>Mở trung tâm <span aria-hidden="true">→</span></span>
-			</Link>
-		</aside>
-
-		<div className={styles.mainColumn}>
-			<header className={styles.topbar}>
-				<div className={styles.topbarSearch}>
-					<SearchOutlined />
-					<Input
-						aria-label="Tìm kiếm người dùng"
-						placeholder="Tìm kiếm người dùng..."
-						value={searchInput}
-						onChange={(event) => {
-							setSearchInput(event.target.value);
-							setPage(1);
-						}}
-						bordered={false}
-					/>
-				</div>
-				<div className={styles.adminProfile}>
-					<Avatar src={profile?.avatarUrl || undefined} icon={!profile?.avatarUrl ? <UserOutlined /> : undefined} />
-					<span><strong>{profile?.name ?? "Quản trị viên"}</strong><small>Quản trị viên</small></span>
-				</div>
-			</header>
-
-			<main className={styles.content}>
-				<div className={styles.breadcrumb}><Link href="/admin">Tổng quan</Link><span>/</span><strong>Quản lý người dùng</strong></div>
-				<section className={styles.pageHeading}>
+		<div className={styles.breadcrumb}><Link href="/admin">Tổng quan</Link><span>/</span><strong>Quản lý người dùng</strong></div>
+		<section className={styles.pageHeading}>
 					<div className={styles.headingCopy}>
 						<span className={styles.headingIcon}><TeamOutlined /></span>
 						<div><h1>Quản lý người dùng</h1><p>Quản lý tài khoản người dùng trên hệ thống</p></div>
 					</div>
 					<Button type="primary" icon={<PlusOutlined />} className={styles.addButton} onClick={openCreate}>Thêm người dùng</Button>
-				</section>
+		</section>
 
-				<section className={styles.statsGrid} aria-label="Thống kê người dùng">
+		<section className={styles.statsGrid} aria-label="Thống kê người dùng">
 					<article className={`${styles.statCard} ${styles.statBlue}`}>
 						<span className={styles.statIcon}><TeamOutlined /></span>
 						<div className={styles.statCopy}><span>Tổng người dùng</span><strong>{formatCount(stats.total)}</strong></div>
@@ -403,9 +331,9 @@ export default function UsersPage() {
 						<div className={styles.statCopy}><span>Đăng ký mới (tháng này)</span><strong>{formatCount(stats.newThisMonth)}</strong></div>
 						<svg className={styles.sparkline} viewBox="0 0 140 32" aria-hidden="true"><path d="M2 28 16 25 29 22 42 24 55 15 68 18 81 11 94 13 107 7 120 9 138 2" /></svg>
 					</article>
-				</section>
+		</section>
 
-				<section className={styles.filterBar} aria-label="Bộ lọc người dùng">
+		<section className={styles.filterBar} aria-label="Bộ lọc người dùng">
 					<div className={styles.filterSearch}>
 						<SearchOutlined />
 						<Input
@@ -453,9 +381,9 @@ export default function UsersPage() {
 					/>
 					<Button type="primary" icon={<FilterOutlined />} className={styles.filterButton} onClick={() => setPage(1)}>Lọc</Button>
 					<Button icon={<ReloadOutlined />} className={styles.resetButton} onClick={resetFilters}>Đặt lại</Button>
-				</section>
+		</section>
 
-				<section className={styles.tableCard} aria-label="Danh sách người dùng">
+		<section className={styles.tableCard} aria-label="Danh sách người dùng">
 					<Table<User>
 						rowKey="id"
 						columns={columns}
@@ -494,9 +422,7 @@ export default function UsersPage() {
 							/>
 						</div>
 					</footer>
-				</section>
-			</main>
-		</div>
+		</section>
 
 		<Modal
 			title={modalMode === "create" ? "Thêm người dùng" : modalMode === "edit" ? "Chỉnh sửa tài khoản" : "Chi tiết người dùng"}
@@ -550,5 +476,5 @@ export default function UsersPage() {
 				</Form.Item>}
 			</Form>}
 		</Modal>
-	</div>;
+	</main>;
 }

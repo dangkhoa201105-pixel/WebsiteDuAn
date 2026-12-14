@@ -1,5 +1,3 @@
-"use client";
-
 import {
 	BookOutlined,
 	CalendarOutlined,
@@ -14,7 +12,6 @@ import {
 	UserOutlined,
 } from "@ant-design/icons";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import styles from "./management-shell.module.css";
 
@@ -43,35 +40,9 @@ const staffNavigation: NavigationItem[] = [
 	{ href: "/staff/reservations", label: "Đặt trước", icon: <CalendarOutlined /> },
 ];
 
-const routeTitles: Record<string, string> = {
-	"/admin": "Tổng quan quản trị",
-	"/admin/books": "Sản phẩm & sách",
-	"/admin/books/new": "Thêm sách mới",
-	"/admin/inventory": "Kho sách",
-	"/admin/reservations": "Hàng đợi đặt trước",
-	"/admin/security": "Trung tâm bảo mật",
-	"/admin/audit-logs": "Nhật ký bảo mật",
-	"/staff": "Nghiệp vụ thư viện",
-	"/staff/inventory": "Kho sách",
-	"/staff/loans": "Phiếu thuê & bàn giao",
-	"/staff/orders": "Đơn mua & giao hàng",
-	"/staff/vouchers": "Mã giảm giá",
-	"/staff/reservations": "Hàng đợi đặt trước",
-};
-
-function getRouteTitle(pathname: string, area: Area) {
-	if (routeTitles[pathname]) return routeTitles[pathname];
-	if (pathname.startsWith("/admin/books/")) return "Chỉnh sửa sách";
-	return area === "admin" ? "Quản trị hệ thống" : "Nghiệp vụ thư viện";
-}
-
 export default function ManagementShell({ children, area }: { children: ReactNode; area: Area }) {
-	const pathname = usePathname();
-
-	if (area === "admin" && pathname === "/admin/users") return children;
-
-	const navigation = area === "admin" ? adminNavigation : staffNavigation;
 	const sectionName = area === "admin" ? "Quản trị hệ thống" : "Vận hành thư viện";
+	const navigation = area === "admin" ? adminNavigation : staffNavigation;
 
 	return (
 		<div className={styles.shell}>
@@ -82,25 +53,12 @@ export default function ManagementShell({ children, area }: { children: ReactNod
 				</Link>
 				<div className={styles.navCaption}>KHÔNG GIAN LÀM VIỆC</div>
 				<nav className={styles.navigation} aria-label="Điều hướng quản lý">
-					{navigation.map((item) => {
-						const active = pathname === item.href || (
-							item.href !== "/admin" &&
-							item.href !== "/staff" &&
-							pathname.startsWith(`${item.href}/`)
-						);
-						return (
-							<Link
-								key={item.href}
-								href={item.href}
-								title={item.label}
-								aria-current={active ? "page" : undefined}
-								className={`${styles.navItem} ${active ? styles.navActive : ""}`}
-							>
-								<span className={styles.navIcon}>{item.icon}</span>
-								<span className={styles.navLabel}>{item.label}</span>
-							</Link>
-						);
-					})}
+					{navigation.map((item) => (
+						<Link key={item.href} href={item.href} title={item.label} className={styles.navItem}>
+							<span className={styles.navIcon}>{item.icon}</span>
+							<span className={styles.navLabel}>{item.label}</span>
+						</Link>
+					))}
 				</nav>
 				<div className={styles.sidebarFooter}>
 					<span className={styles.statusDot} />
@@ -112,7 +70,7 @@ export default function ManagementShell({ children, area }: { children: ReactNod
 				<header className={styles.topbar}>
 					<div className={styles.topbarCopy}>
 						<span className={styles.eyebrow}>BOOKNEST <span>/</span> {sectionName.toUpperCase()}</span>
-						<strong>{getRouteTitle(pathname, area)}</strong>
+						<strong>Không gian quản lý</strong>
 					</div>
 					<div className={styles.accountBadge}>
 						<span className={styles.accountIcon}><UserOutlined /></span>
