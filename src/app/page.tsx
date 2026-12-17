@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { message } from "antd";
 import AccountMenu from "./account-menu";
+import ChatWidget from "./ai/chat-widget";
 import { getRentalQuote, type RentalMode } from "@/lib/rental-pricing";
 import { normalizeCatalogResponse, type CatalogBook, type CatalogMode } from "@/lib/catalog-types";
 import { syncAddedCart } from "@/lib/sync-added-cart";
@@ -442,6 +443,7 @@ export default function HomePage() {
 				</Link>
 				<span>Thêm một trang sách, thêm một thế giới.</span>
 			</footer>
+			<ChatWidget />
 		</main>
 	);
 }

@@ -739,3 +739,12 @@ model DailyMissionProgress {
 
   @@id([userId, missionDate])
 }
+
+model AiDailyUsage {
+  key   String
+  day   String
+  count Int    @default(0)
+
+  @@id([key, day])
+  @@index([day])
+}

@@ -13,7 +13,10 @@
     "db:seed": "prisma db seed",
     "db:seed:catalog": "tsx prisma/seed-catalog.ts",
     "db:create-admin": "tsx scripts/create-admin.ts",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "test:ai": "node --import tsx --test tests/booknest-ai.test.ts",
+    "ai:reindex": "node --import tsx scripts/ai/reindex.ts",
+    "ai:evaluate": "node --import tsx scripts/ai/evaluate.ts"
   },
   "prisma": {
     "schema": "prisma/schema.prisma",
