@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { message } from "antd";
 import { isRentalDayOption, RENTAL_DAY_OPTIONS, type RentalMode } from "@/lib/rental-pricing";
+import { syncAddedCart } from "@/lib/sync-added-cart";
 import { usePurchaseCartStore } from "@/store/purchase-cart-store";
 import { useRentalCartStore } from "@/store/rental-cart-store";
 import styles from "./book-details.module.css";
@@ -25,6 +26,7 @@ export default function BookActions({ book }: { book: ActionBook }) {
 
 	const addToPurchaseCart = () => {
 		const result = addPurchaseItem(book.id, book.saleStock);
+        if (result === "added") void syncAddedCart("purchase").then(ok => { if (!ok) messageApi.warning("Mở giỏ mua để đồng bộ và ghi nhận nhiệm vụ."); });
 		if (result === "added") messageApi.success(`Đã thêm “${book.title}” vào giỏ mua.`);
 		else messageApi.warning(result === "limit"
 			? "Giỏ mua tối đa 30 đầu sách, mỗi đầu sách tối đa 10 cuốn."
@@ -33,6 +35,7 @@ export default function BookActions({ book }: { book: ActionBook }) {
 
 	const addToRentalCart = (mode: RentalMode) => {
 		const result = addRentalItem(book.id, mode, days);
+        if (result === "added") void syncAddedCart("rental").then(ok => { if (!ok) messageApi.warning("Mở giỏ thuê để đồng bộ và ghi nhận nhiệm vụ."); });
 		if (result === "added") {
 			messageApi.success(`Đã thêm “${book.title}” vào giỏ thuê ${mode === "ONLINE" ? "online" : "bản in"}.`);
 		} else if (result === "already-added") {

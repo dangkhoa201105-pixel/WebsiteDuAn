@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { message } from "antd";
 import { BookOutlined, GiftOutlined, SearchOutlined, ShoppingCartOutlined, UserOutlined } from "@ant-design/icons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LUCKY_SPIN_PRIZES, type LuckySpinPrize } from "@/lib/lucky-spin";
+import MissionBoard from "../daily-missions/mission-board";
 import styles from "./lucky-spin.module.css";
 
 type SpinResult = {
@@ -18,6 +19,9 @@ type SpinResult = {
 type SpinStatus = {
 	balance: number;
 	playedToday: boolean;
+	freeTurns: number;
+	bonusTurns: number;
+	availableTurns: number;
 	result: SpinResult | null;
 	vouchers: {
 		code: string;
@@ -40,6 +44,9 @@ function isSpinResult(value: unknown): value is SpinResult {
 function parseSpinStatus(value: unknown): SpinStatus {
 	if (!value || typeof value !== "object" ||
 		!("balance" in value) || typeof value.balance !== "number" ||
+		!("availableTurns" in value) || typeof value.availableTurns !== "number" ||
+		!("freeTurns" in value) || typeof value.freeTurns !== "number" ||
+		!("bonusTurns" in value) || typeof value.bonusTurns !== "number" ||
 		!("playedToday" in value) || typeof value.playedToday !== "boolean" ||
 		!("result" in value) || (value.result !== null && !isSpinResult(value.result)) ||
 		!("vouchers" in value) || !Array.isArray(value.vouchers) ||
@@ -54,6 +61,7 @@ function parseSpinStatus(value: unknown): SpinStatus {
 	return {
 		balance: value.balance,
 		playedToday: value.playedToday,
+		freeTurns: value.freeTurns, bonusTurns: value.bonusTurns, availableTurns: value.availableTurns,
 		result: value.result,
 		vouchers: value.vouchers,
 		...("alreadySpun" in value && typeof value.alreadySpun === "boolean" ? { alreadySpun: value.alreadySpun } : {}),
@@ -95,6 +103,8 @@ export default function LuckySpinPage() {
 	const [spinning, setSpinning] = useState(false);
 	const [wheelRotation, setWheelRotation] = useState(0);
 	const [error, setError] = useState("");
+	const requestId = useRef<string | null>(null);
+	const spinInFlight = useRef(false);
 
 	const loadStatus = useCallback(async () => {
 		const response = await fetch("/api/account/lucky-spin", { cache: "no-store" });
@@ -122,18 +132,36 @@ export default function LuckySpinPage() {
 		return () => { active = false; };
 	}, [loadStatus]);
 
-	const spin = async () => {
-		if (spinning || status?.playedToday) return;
+	const reloadTurns = useCallback(() => {
+      void loadStatus().then(result => { if (result && !spinInFlight.current) setStatus(result); }).catch(() => {});
+    }, [loadStatus]);
+    useEffect(() => {
+      const timer = window.setInterval(reloadTurns, 15000);
+      window.addEventListener("focus", reloadTurns);
+      return () => { window.clearInterval(timer); window.removeEventListener("focus", reloadTurns); };
+    }, [reloadTurns]);
+
+    const spin = async () => {
+      if (spinInFlight.current || !status || status.availableTurns <= 0) return;
+      spinInFlight.current = true;
+      requestId.current ??= crypto.randomUUID();
 		setSpinning(true);
 		setError("");
 		try {
-			const response = await fetch("/api/account/lucky-spin", { method: "POST" });
+			const response = await fetch("/api/account/lucky-spin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ requestId: requestId.current }) });
 			const data: unknown = await response.json().catch(() => null);
 			if (response.status === 401) {
 				router.push("/login?next=%2Faccount%2Flucky-spin");
 				return;
 			}
-			if (!response.ok) throw new Error("Không thể quay Lucky Spin. Vui lòng thử lại.");
+			if (response.status === 409) {
+          requestId.current = null;
+          const updated = await loadStatus();
+          if (updated) setStatus(updated);
+          throw new Error("Bạn không còn lượt quay. Hãy hoàn thành nhiệm vụ để nhận thêm.");
+        }
+        if (!response.ok) throw new Error("Không thể quay Lucky Spin. Vui lòng thử lại.");
+        requestId.current = null;
 			const nextStatus = parseSpinStatus(data);
 			if (nextStatus.result && !nextStatus.alreadySpun) {
 				const targetIndex = getPrizeIndex(nextStatus.result);
@@ -149,13 +177,14 @@ export default function LuckySpinPage() {
 			}
 			setStatus(nextStatus);
 			if (nextStatus.alreadySpun) {
-				messageApi.info("Bạn đã sử dụng lượt quay hôm nay.");
+				messageApi.info("Lượt quay này đã được ghi nhận.");
 			} else if (nextStatus.result) {
 				messageApi.success(`Chúc mừng! Bạn nhận được ${getPrizeLabel(nextStatus.result)}.`);
 			}
 		} catch (spinError) {
 			setError(spinError instanceof Error ? spinError.message : "Không thể quay Lucky Spin.");
 		} finally {
+			spinInFlight.current = false;
 			setSpinning(false);
 		}
 	};
@@ -204,13 +233,13 @@ export default function LuckySpinPage() {
 								<div className={styles.panelDivider} />
 								<div className={styles.turnSummary}>
 									<span className={styles.turnIcon}>🎟️</span>
-									<span><small>Lượt quay hôm nay</small><strong>{loading ? "Đang tải..." : status?.playedToday ? "Đã sử dụng" : "1 lượt miễn phí"}</strong></span>
+									<span><small>Lượt quay hiện có</small><strong>{loading ? "Đang tải..." : `${status?.availableTurns ?? 0} lượt còn lại`}</strong></span>
 								</div>
 							</div>
 
 							<div className={`${styles.panel} ${styles.missionPanel}`}>
 								<h2><GiftOutlined /> Nhận quà cùng BookNest</h2>
-								<div className={styles.missionRow}><span className={styles.missionIcon}>📚</span><span>Mỗi ngày một lượt quay</span><span className={styles.missionCheck}>✓</span></div>
+								<div className={styles.missionRow}><span className={styles.missionIcon}>📚</span><span>Một lượt miễn phí mỗi ngày</span><span className={styles.missionCheck}>✓</span></div>
 								<div className={styles.missionRow}><span className={styles.missionIcon}>✨</span><span>Xu cộng thẳng vào ví</span><span className={styles.missionCheck}>✓</span></div>
 								<div className={styles.missionRow}><span className={styles.missionIcon}>🎁</span><span>Voucher lưu trong tài khoản</span><span className={styles.missionCheck}>✓</span></div>
 								<Link href="/account/coins" className={styles.secondaryLink}>Khám phá ví xu <span>→</span></Link>
@@ -247,17 +276,17 @@ export default function LuckySpinPage() {
 								</div>
 							</div>
 							<div className={styles.spinActions}>
-								<button className={styles.spinButton} type="button" onClick={() => void spin()} disabled={loading || spinning || status?.playedToday || !status}>
+								<button className={styles.spinButton} type="button" onClick={() => void spin()} disabled={loading || spinning || !status || status.availableTurns <= 0}>
 									<GiftOutlined />
-									{spinning ? "Đang quay..." : status?.playedToday ? "Hẹn bạn ngày mai nhé" : "Quay miễn phí"}
+									{spinning ? "Đang quay..." : !status?.availableTurns ? "Hết lượt quay" : status.freeTurns ? "Quay miễn phí" : "Dùng lượt thưởng"}
 								</button>
 								<div className={styles.dailyBadge}><span>⚡</span><strong>1 lượt</strong><small>mỗi ngày</small></div>
 							</div>
-							<p className={styles.spinCaption}>{loading ? "Đang kiểm tra lượt quay..." : status?.playedToday ? "Bạn đã quay lượt hôm nay rồi" : "Lượt quay miễn phí sẽ làm mới mỗi ngày"}</p>
+							<p className={styles.spinCaption}>{loading ? "Đang kiểm tra lượt quay..." : `${status?.freeTurns ?? 0} lượt miễn phí · ${status?.bonusTurns ?? 0} lượt thưởng bảo lưu`}</p>
 							{status?.result && (
 								<div className={styles.resultBanner} role="status">
 									<span>🎉</span>
-									<div><small>Phần thưởng hôm nay</small><strong>{getPrizeLabel(status.result)}</strong></div>
+									<div><small>Phần thưởng gần nhất</small><strong>{getPrizeLabel(status.result)}</strong></div>
 								</div>
 							)}
 						</div>
@@ -278,7 +307,8 @@ export default function LuckySpinPage() {
 								<h2><span className={styles.infoIcon}>ⓘ</span> Quy định &amp; lưu ý</h2>
 								<ul>
 									<li>Mỗi tài khoản có một lượt quay miễn phí mỗi ngày.</li>
-									<li>Xu được cộng ngay vào ví sau khi quay.</li>
+									<li>Hoàn thành 5 nhiệm vụ để nhận tối đa 6 lượt thưởng mỗi ngày; lượt đã nhận được bảo lưu.</li>
+								<li>Xu được cộng ngay vào ví sau khi quay.</li>
 									<li>Voucher có thể xem trong tài khoản và áp dụng khi mua sách.</li>
 									<li>Kết quả quay được xác nhận an toàn bởi BookNest.</li>
 								</ul>
@@ -286,6 +316,7 @@ export default function LuckySpinPage() {
 						</aside>
 					</section>
 
+					<MissionBoard onClaim={reloadTurns} disabled={spinning} />
 					<section className={styles.rewardsSection}>
 						<div className={styles.sectionHeading}>
 							<h2><span>♛</span> Voucher của bạn</h2>

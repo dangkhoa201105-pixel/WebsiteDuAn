@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { internalApiError } from "@/lib/http";
@@ -19,9 +20,14 @@ export async function POST(request: Request) {
 	const session = await getSession();
 	if (!session) return NextResponse.json({ message: "Bạn chưa đăng nhập" }, { status: 401 });
 	try {
-		const spin = await playLuckySpin(session.userId);
+		const origin = request.headers.get("origin");
+    if (origin && origin !== new URL(request.url).origin) return NextResponse.json({ message: "Yêu cầu không hợp lệ" }, { status: 403 });
+    const parsed = z.object({ requestId: z.string().uuid() }).safeParse(await request.json().catch(() => null));
+    if (!parsed.success) return NextResponse.json({ message: "Yêu cầu quay không hợp lệ" }, { status: 400 });
+    const spin = await playLuckySpin(session.userId, parsed.data.requestId);
 		const status = await getLuckySpinStatus(session.userId);
-		return NextResponse.json({ ...status, alreadySpun: spin.alreadySpun }, {
+		return NextResponse.json({ ...status, result: spin.result, alreadySpun: spin.alreadySpun }, {
+            status: spin.result ? 200 : 409,
 			headers: { "Cache-Control": "no-store" },
 		});
 	} catch (error) {

@@ -5,6 +5,8 @@ import { getSession } from "@/lib/auth";
 import { mergePurchaseCartItems, mergeRentalCartItems } from "@/lib/cart-merge";
 import { aggregatePurchaseItems } from "@/lib/commerce-requests";
 import { internalApiError } from "@/lib/http";
+import { cartAdded } from "@/lib/daily-missions";
+import { recordCartMission } from "@/lib/services/daily-mission-service";
 import { prisma } from "@/lib/prisma";
 import { isRentalDayOption, RENTAL_PERIOD_DAYS } from "@/lib/rental-pricing";
 
@@ -81,7 +83,11 @@ async function saveCart(request: Request, context: Context, merge: boolean) {
 				if (items.length) {
 					await tx.purchaseCartItem.createMany({ data: items.map((item) => ({ ...item, cartId: cart.id })) });
 				}
-				return items;
+                const added = cartAdded(current, items);
+                if (added.length && await tx.book.count({ where: {
+                  OR: added.map(item => ({ id: item.bookId, salePrice: { gt: 0 }, saleStock: { gte: item.quantity ?? 1 } })),
+                }})) await recordCartMission(tx, session.userId);
+                return items;
 			}, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 			return NextResponse.json({ data: { items: data } });
 		}
@@ -105,7 +111,12 @@ async function saveCart(request: Request, context: Context, merge: boolean) {
 					await tx.rentalCartItem.createMany({ data: items.map((item) => ({ ...item, cartId: cart.id })) });
 				}
 				await tx.rentalCart.update({ where: { id: cart.id }, data: { rentalMode } });
-				return { items, rentalMode };
+                const added = cartAdded(current, items);
+                if (added.length && await tx.book.count({ where: {
+                  id: { in: added.map(item => item.bookId) }, salePrice: { gt: 0 },
+                  ...(rentalMode === "ONLINE" ? { hasDigitalContent: true } : { available: { gt: 0 } }),
+                }})) await recordCartMission(tx, session.userId);
+                return { items, rentalMode };
 			}, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 			return NextResponse.json({ data });
 		}

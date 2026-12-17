@@ -180,6 +180,8 @@ model User {
   coinWallet          CoinWallet?
   coinTransactions    CoinTransaction[]
   luckySpinPlays      LuckySpinPlay[]
+  spinWallet          SpinTurnWallet?
+  dailyMissions       DailyMissionProgress[]
   issuedVouchers      Voucher[]            @relation("IssuedVouchers")
   createdAt           DateTime             @default(now())
   updatedAt           DateTime             @updatedAt
@@ -595,13 +597,17 @@ model LuckySpinPlay {
   id           String   @id @default(cuid())
   userId       String
   spinDate     String
+  freeSpinDate String?
+  requestId    String?
   rewardType   String
   rewardAmount Int      @default(0)
   voucherCode  String?
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt    DateTime @default(now())
 
-  @@unique([userId, spinDate])
+  @@unique([userId, freeSpinDate])
+  @@unique([userId, requestId])
+  @@index([userId, spinDate])
   @@index([userId, createdAt])
 }
 
@@ -713,4 +719,23 @@ model LoginSession {
 
   @@index([userId, revokedAt, expiresAt])
   @@index([expiresAt])
+}
+
+model SpinTurnWallet {
+  userId  String @id
+  balance Int    @default(0)
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model DailyMissionProgress {
+  userId          String
+  missionDate     String
+  activeSeconds   Int       @default(0)
+  lastHeartbeatAt DateTime?
+  cartCompleted   Boolean   @default(false)
+  shareCompleted  Boolean   @default(false)
+  claimed         String[]  @default([])
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, missionDate])
 }
