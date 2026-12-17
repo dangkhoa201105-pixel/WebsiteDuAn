@@ -493,13 +493,12 @@ test("PayOS sandbox purchase payment requires a valid owner-owned pending order"
 			idempotencyKey: `payos-sandbox-order-${suffix}`,
 		});
 		orderId = result.order.id;
-		await prisma.order.update({
-			where: { id: orderId },
-			data: { deliveryStatus: "AWAITING_PAYMENT", shippingFee: 0 },
-		});
+		assert.equal(result.order.deliveryStatus, "AWAITING_PAYMENT");
+		assert.equal(result.order.shippingFee, 30_000);
+		assert.equal(result.order.total, 70_000);
 		const checkout = await createPayosSandboxOrderCheckout(orderId);
 		assert.equal(checkout.sandbox, true);
-		assert.equal(checkout.amount, 40_000);
+		assert.equal(checkout.amount, 70_000);
 		assert.match(checkout.qrCode, /^booknest-sandbox:\/\/payment\?/);
 		await assert.rejects(confirmPayosSandboxOrderPayment({ orderId, userId: otherUser.id }), {
 			message: "PAYOS_SANDBOX_FORBIDDEN",

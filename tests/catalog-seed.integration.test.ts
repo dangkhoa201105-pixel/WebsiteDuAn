@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { resolve } from "node:path";
 import { PrismaClient } from "@prisma/client";
 import { test } from "node:test";
 import { books, categories } from "../src/lib/books";
@@ -11,9 +10,8 @@ test("catalog seeding inserts missing books and preserves existing catalog data 
 	skip: !testDatabaseUrl && "Set TEST_DATABASE_URL to a migrated, disposable PostgreSQL database.",
 }, async () => {
 	const prisma = new PrismaClient({ datasources: { db: { url: testDatabaseUrl! } } });
-	const seedCli = resolve(process.cwd(), "node_modules", "tsx", "dist", "cli.mjs");
 	const runSeed = () => {
-		const result = spawnSync(process.execPath, [seedCli, "prisma/seed-catalog.ts"], {
+		const result = spawnSync(process.execPath, ["--import", "tsx", "prisma/seed-catalog.ts"], {
 			cwd: process.cwd(),
 			encoding: "utf8",
 			env: { ...process.env, DATABASE_URL: testDatabaseUrl! },

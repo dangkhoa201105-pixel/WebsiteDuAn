@@ -29,7 +29,6 @@ test("SePay requires an exact transfer and applies purchase and rental payments 
 		await import("../src/lib/sepay-payments");
 	const { createRentalBatch } = await import("../src/lib/services/rental-service");
 	const { createPurchaseOrder } = await import("../src/lib/services/purchase-service");
-	const { quoteOrderShippingFee } = await import("../src/lib/services/delivery-service");
 	const prisma = new PrismaClient({ datasources: { db: { url: testDatabaseUrl! } } });
 	const suffix = randomUUID();
 	const category = await prisma.category.create({ data: { name: `SePay ${suffix}`, slug: `sepay-${suffix}` } });
@@ -112,8 +111,11 @@ test("SePay requires an exact transfer and applies purchase and rental payments 
 			idempotencyKey: `sepay-order-${suffix}`,
 		});
 		orderId = purchase.order.id;
-		await quoteOrderShippingFee({ orderId, shippingFee: 5000, actorId: user.id });
+		assert.equal(purchase.order.deliveryStatus, "AWAITING_PAYMENT");
+		assert.equal(purchase.order.shippingFee, 30_000);
+		assert.equal(purchase.order.total, 130_000);
 		const orderPayment = await createSePayOrderCheckout(orderId);
+		assert.equal(orderPayment.amount, 130_000);
 		const orderTransactionId = Number.parseInt(randomBytes(6).toString("hex"), 16);
 		transactionIds.push(orderTransactionId);
 		const orderTransfer = {
