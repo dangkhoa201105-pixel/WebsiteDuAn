@@ -6,6 +6,7 @@ import { message } from "antd";
 import AccountMenu from "./account-menu";
 import { getRentalQuote, type RentalMode } from "@/lib/rental-pricing";
 import { normalizeCatalogResponse, type CatalogBook, type CatalogMode } from "@/lib/catalog-types";
+import { syncAddedCart } from "@/lib/sync-added-cart";
 import { usePurchaseCartStore } from "@/store/purchase-cart-store";
 import { useRentalCartStore } from "@/store/rental-cart-store";
 import styles from "./page.module.css";
@@ -43,6 +44,7 @@ export default function HomePage() {
 			return;
 		}
 		const result = addPurchaseItem(book.id, book.saleStock);
+        if (result === "added") void syncAddedCart("purchase").then(ok => { if (!ok) message.warning("Mở giỏ mua để đồng bộ và ghi nhận nhiệm vụ."); });
 		if (result === "added") message.success(`Đã thêm “${book.title}” vào giỏ mua.`);
 		else message.warning(result === "limit" ? "Giỏ mua tối đa 30 đầu sách, mỗi đầu sách tối đa 10 cuốn." : "Không thể thêm sách vào giỏ.");
 	};
@@ -61,6 +63,7 @@ export default function HomePage() {
 			return;
 		}
 		const result = addRentalItem(book.id, mode);
+        if (result === "added") void syncAddedCart("rental").then(ok => { if (!ok) message.warning("Mở giỏ thuê để đồng bộ và ghi nhận nhiệm vụ."); });
 		if (result === "added") message.success(`Đã thêm “${book.title}” vào giỏ thuê ${mode === "ONLINE" ? "online" : "bản in"}.`);
 		else if (result === "already-added") message.info("Sách này đã có trong giỏ thuê.");
 		else if (result === "mode-mismatch") message.warning("Giỏ thuê chỉ hỗ trợ một hình thức mỗi lần. Hãy hoàn tất hoặc xóa giỏ hiện tại trước khi đổi hình thức.");

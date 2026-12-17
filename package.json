@@ -7,7 +7,7 @@
     "build": "prisma migrate deploy && next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test tests/catalog.test.ts tests/address-validation.test.ts tests/order-notifications.test.ts tests/cart-merge.test.ts tests/cart-stores.test.ts tests/commerce-requests.test.ts tests/delivery-pricing.test.ts tests/library.integration.test.ts tests/catalog-seed.integration.test.ts tests/payos.test.ts tests/sepay.test.ts tests/sepay.integration.test.ts tests/reading-access.test.ts tests/rental-pricing.test.ts tests/vouchers.test.ts tests/booknest-coins.test.ts tests/booknest-coins.integration.test.ts tests/lucky-spin.test.ts",
+    "test": "tsx --test tests/catalog.test.ts tests/address-validation.test.ts tests/order-notifications.test.ts tests/cart-merge.test.ts tests/cart-stores.test.ts tests/commerce-requests.test.ts tests/delivery-pricing.test.ts tests/library.integration.test.ts tests/catalog-seed.integration.test.ts tests/payos.test.ts tests/sepay.test.ts tests/sepay.integration.test.ts tests/reading-access.test.ts tests/rental-pricing.test.ts tests/vouchers.test.ts tests/booknest-coins.test.ts tests/booknest-coins.integration.test.ts tests/lucky-spin.test.ts tests/daily-missions.test.ts tests/daily-missions.integration.test.ts",
     "test:integration:local": "tsx scripts/test-integration-local.ts",
     "worker:library": "tsx scripts/library-worker.ts",
     "db:seed": "prisma db seed",

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Button, Card, Table, Typography } from "antd";
+import MissionBoard from "../daily-missions/mission-board";
 import { useRouter } from "next/navigation";
 
 type CoinTransaction = {
@@ -76,6 +77,7 @@ export default function AccountCoinsPage() {
 				</Typography.Paragraph>
 			</Card>
 			{error && <Typography.Text type="danger" role="alert">{error}</Typography.Text>}
+			<MissionBoard />
 			<Card title="Lịch sử giao dịch">
 				<Table<CoinTransaction>
 					rowKey="id"

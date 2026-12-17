@@ -1,5 +1,4 @@
 import { randomBytes, randomInt } from "node:crypto";
-import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { chooseLuckySpinPrize, getVietnamSpinDate, LUCKY_SPIN_TOTAL_WEIGHT } from "@/lib/lucky-spin";
 
@@ -10,12 +9,15 @@ function makeSpinVoucherCode(discountPercent: number) {
 export async function getLuckySpinStatus(userId: string) {
 	const spinDate = getVietnamSpinDate();
 	const now = new Date();
-	const [wallet, play, vouchers] = await Promise.all([
+	const [wallet, play, freePlay, turns, vouchers] = await Promise.all([
 		prisma.coinWallet.findUnique({ where: { userId }, select: { balance: true } }),
-		prisma.luckySpinPlay.findUnique({
-			where: { userId_spinDate: { userId, spinDate } },
+		prisma.luckySpinPlay.findFirst({
+			where: { userId, spinDate },
+			orderBy: [{ createdAt: "desc" }, { id: "desc" }],
 			select: { spinDate: true, rewardType: true, rewardAmount: true, voucherCode: true, createdAt: true },
 		}),
+		prisma.luckySpinPlay.findUnique({ where: { userId_freeSpinDate: { userId, freeSpinDate: spinDate } }, select: { id: true } }),
+		prisma.spinTurnWallet.findUnique({ where: { userId } }),
 		prisma.voucher.findMany({
 			where: {
 				issuedToUserId: userId,
@@ -30,17 +32,31 @@ export async function getLuckySpinStatus(userId: string) {
 			orderBy: { expiresAt: "asc" },
 		}),
 	]);
-	return { balance: wallet?.balance ?? 0, playedToday: Boolean(play), result: play, vouchers };
+	const freeTurns = freePlay ? 0 : 1;
+	const bonusTurns = turns?.balance ?? 0;
+	return { balance: wallet?.balance ?? 0, playedToday: Boolean(play), freeTurns, bonusTurns, availableTurns: freeTurns + bonusTurns, result: play, vouchers };
 }
 
-export async function playLuckySpin(userId: string) {
-	const spinDate = getVietnamSpinDate();
-	try {
-		const result = await prisma.$transaction(async (tx) => {
-			const previous = await tx.luckySpinPlay.findUnique({
-				where: { userId_spinDate: { userId, spinDate } },
-			});
-			if (previous) return { result: previous, alreadySpun: true };
+export async function playLuckySpin(userId: string, requestId: string) {
+  const spinDate = getVietnamSpinDate();
+  return prisma.$transaction(async (tx) => {
+    // Lock a single row per user; concurrent requests are serialized by PostgreSQL.
+    await tx.spinTurnWallet.createMany({ data: { userId }, skipDuplicates: true });
+    await tx.$queryRaw`SELECT "userId" FROM "SpinTurnWallet" WHERE "userId" = ${userId} FOR UPDATE`;
+    const previous = await tx.luckySpinPlay.findUnique({
+      where: { userId_requestId: { userId, requestId } },
+    });
+    if (previous) return { result: previous, alreadySpun: true };
+    const free = !await tx.luckySpinPlay.findUnique({
+      where: { userId_freeSpinDate: { userId, freeSpinDate: spinDate } },
+      select: { id: true },
+    });
+    if (!free) {
+      const spent = await tx.spinTurnWallet.updateMany({
+        where: { userId, balance: { gt: 0 } }, data: { balance: { decrement: 1 } },
+      });
+      if (spent.count !== 1) return { result: null, alreadySpun: false };
+    }
 
 			const prize = chooseLuckySpinPrize(randomInt(LUCKY_SPIN_TOTAL_WEIGHT));
 			const voucherCode = prize.type === "COINS" ? null : makeSpinVoucherCode(prize.amount);
@@ -48,6 +64,8 @@ export async function playLuckySpin(userId: string) {
 				data: {
 					userId,
 					spinDate,
+					freeSpinDate: free ? spinDate : null,
+					requestId,
 					rewardType: prize.type,
 					rewardAmount: prize.amount,
 					voucherCode,
@@ -90,15 +108,5 @@ export async function playLuckySpin(userId: string) {
 				});
 			}
 			return { result: play, alreadySpun: false };
-		});
-		return result;
-	} catch (error) {
-		if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-			const result = await prisma.luckySpinPlay.findUnique({
-				where: { userId_spinDate: { userId, spinDate } },
-			});
-			if (result) return { result, alreadySpun: true };
-		}
-		throw error;
-	}
+	});
 }

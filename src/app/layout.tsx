@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import DailyMissionActivity from "./daily-mission-activity";
 
 export const metadata: Metadata = {
   title: "BookNest | Thuê sách theo nhịp của bạn",
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="vi">
-      <body>{children}</body>
+      <body><DailyMissionActivity />{children}</body>
     </html>
   );
 }
